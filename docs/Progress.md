@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-12-12 — Phase 5_
+_Last updated: 2026-12-12 — Phase 6_
 
 ## Completed
 
@@ -76,6 +76,15 @@ _Last updated: 2026-12-12 — Phase 5_
   - `npm run build`: succeeded cleanly.
   - Live HTTP smoke test: `/quotations/create` returns 200 with `Next: QT-00001`.
 
+### Phase 6 — Discounts & Tax Calculations
+- Merged `feature/phase-5-quotation-builder` into `main`; implemented Phase 6 on branch `feature/phase-6-discounts-tax`.
+- Enforced `allow_tax_override` server-side in `SaveQuotation` (locked to company defaults on create / existing snapshot on edit when disabled).
+- Added Discount mode UI (`none`, `line`, `overall` with `percent`/`fixed`, automatic clearing on mode switch) and per-quotation Tax controls to `Quotations\Builder`, backed by live `QuotationCalculationService` previews.
+- Updated `Quotations\Show` to render line-level Discount column, discount summary labels, and Taxable Amount.
+- Verified:
+  - `composer test`: Pint passed, PHPStan level 7 passed (0 errors), PHPUnit passed (94 tests, 465 assertions).
+  - `npm run build`: succeeded cleanly.
+
 ## Environment (local, Windows)
 | Tool | Found | Notes |
 |------|-------|-------|
@@ -87,7 +96,7 @@ _Last updated: 2026-12-12 — Phase 5_
 | Git | 2.52.0 | Remote `origin` set to `https://github.com/shiman2004/quotation-management-system.git`. |
 
 ## Pending
-- Owner approval to start Phase 6 (Discounts & Tax Calculations).
+- Owner approval to start Phase 7 (Quotation PDF Generation).
 - Owner decisions listed in `Business-Rules.md` (`[PENDING]` items).
 
 ## Known Issues / Risks

@@ -101,4 +101,67 @@ class QuotationCalculationServiceTest extends TestCase
             discountMode: DiscountMode::Line,
         );
     }
+
+    public function test_rejects_overall_fixed_discount_exceeding_subtotal(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->calculator->calculate(
+            items: [
+                ['quantity' => '2', 'unit_price' => '100.00'],
+            ],
+            discountMode: DiscountMode::Overall,
+            overallDiscountType: DiscountType::Fixed,
+            overallDiscountValue: '200.01',
+        );
+    }
+
+    public function test_rejects_percentage_discount_over_100_or_negative(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->calculator->calculate(
+            items: [
+                ['quantity' => '1', 'unit_price' => '100.00'],
+            ],
+            discountMode: DiscountMode::Overall,
+            overallDiscountType: DiscountType::Percent,
+            overallDiscountValue: '100.01',
+        );
+    }
+
+    public function test_full_100_percent_discount_results_in_zero_tax_and_grand_total(): void
+    {
+        $result = $this->calculator->calculate(
+            items: [
+                ['quantity' => '2', 'unit_price' => '500.00'],
+            ],
+            discountMode: DiscountMode::Overall,
+            overallDiscountType: DiscountType::Percent,
+            overallDiscountValue: '100.00',
+            taxEnabled: true,
+            taxRate: '18.00',
+        );
+
+        $this->assertSame('1000.00', $result['subtotal']);
+        $this->assertSame('1000.00', $result['discount_total']);
+        $this->assertSame('0.00', $result['taxable_amount']);
+        $this->assertSame('0.00', $result['tax_amount']);
+        $this->assertSame('0.00', $result['grand_total']);
+    }
+
+    public function test_none_discount_mode_ignores_any_passed_discount_fields(): void
+    {
+        $result = $this->calculator->calculate(
+            items: [
+                ['quantity' => '1', 'unit_price' => '1000.00', 'discount_type' => DiscountType::Percent, 'discount_value' => '50'],
+            ],
+            discountMode: DiscountMode::None,
+            overallDiscountType: DiscountType::Fixed,
+            overallDiscountValue: '200.00',
+        );
+
+        $this->assertSame('0.00', $result['discount_total']);
+        $this->assertSame('1000.00', $result['grand_total']);
+        $this->assertNull($result['items'][0]['discount_type']);
+        $this->assertSame('0.00', $result['items'][0]['line_discount']);
+    }
 }

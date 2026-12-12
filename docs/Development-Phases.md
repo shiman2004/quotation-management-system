@@ -10,7 +10,7 @@ Each phase requires explicit approval before starting. Each ends with tests + bu
 | 3 | Customer management | ✅ Complete |
 | 4 | Product catalogue | ✅ Complete |
 | 5 | Quotation builder (customer, items, snapshots, custom items, numbering, save) | ✅ Complete |
-| 6 | Discounts & tax calculations | ⏳ |
+| 6 | Discounts & tax calculations | ✅ Complete |
 | 7 | Quotation PDF generation | ⏳ |
 | 8 | Quotation history & status management | ⏳ |
 | 9 | Testing, security & optimisation | ⏳ |
@@ -54,5 +54,12 @@ Each phase requires explicit approval before starting. Each ends with tests + bu
 3. Implemented `QuotationCalculationService` (pure stateless `bcmath` string arithmetic with half-up 2-decimal rounding at every step), `DocumentNumberService` (`SELECT ... FOR UPDATE` row-locked sequential numbering), and `SaveQuotation` action (transactional save, server-side recalculation, customer + product + tax snapshots, mutually-exclusive discount guard, draft-only edit enforcement).
 4. Built class-based `App\Livewire\Quotations\Builder` (customer picker + inline New Customer modal, active-only catalogue product search with snapshot & price override, custom items, live preview totals) and `App\Livewire\Quotations\Show`; wired real quotation KPI stats and recent quotations list into `Dashboard`; enabled **Create Quotation** in the sidebar.
 5. Verified with `composer test` (Pint, PHPStan level 7, 84 PHPUnit tests / 405 assertions), `npm run build`, and live HTTP smoke test.
+
+## Phase 6 — Completed
+1. Merged `feature/phase-5-quotation-builder` into `main` and worked on branch `feature/phase-6-discounts-tax`.
+2. Enforced `allow_tax_override` server-side in `SaveQuotation` (locks tax fields to Company Settings on create or existing snapshot on edit when overrides are disabled).
+3. Added mutually exclusive Discount controls (`No Discount`, `Individual Product Discount`, `Overall Quotation Discount`, each supporting percentage or fixed amount) and per-quotation Tax controls (respecting `allow_tax_override`) to `Quotations\Builder` with automatic clearing of inactive discount fields and live `bcmath` preview.
+4. Updated `Quotations\Show` to display per-line discount column (in line mode), discount summary labels, and taxable amount breakdown.
+5. Expanded unit tests (`QuotationCalculationServiceTest`) and added `DiscountsAndTaxTest`; verified with `composer test` (Pint, PHPStan level 7, 94 PHPUnit tests / 465 assertions) and `npm run build`.
 
 **Files/DB changes:** Laravel skeleton; migration adding `role`, `is_active` to `users`; seeder; layout/sidebar Blade; `app/Livewire/Dashboard/Dashboard.php` + view; `.env.example`.

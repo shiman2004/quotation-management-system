@@ -74,6 +74,7 @@
     </div>
 
     {{-- Line Items Table --}}
+    @php($showLineDiscountColumn = $quotation->discount_mode === \App\Enums\DiscountMode::Line)
     <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xs dark:border-zinc-700 dark:bg-zinc-800/60">
         <div class="overflow-x-auto">
             <table class="min-w-full divide-y divide-slate-200 text-start text-sm dark:divide-zinc-700">
@@ -84,6 +85,9 @@
                         <th scope="col" class="px-5 py-3.5 text-start">{{ __('Unit') }}</th>
                         <th scope="col" class="px-5 py-3.5 text-end">{{ __('Qty') }}</th>
                         <th scope="col" class="px-5 py-3.5 text-end">{{ __('Unit Price') }}</th>
+                        @if ($showLineDiscountColumn)
+                            <th scope="col" class="px-5 py-3.5 text-end">{{ __('Discount') }}</th>
+                        @endif
                         <th scope="col" class="px-5 py-3.5 text-end">{{ __('Line Total') }}</th>
                     </tr>
                 </thead>
@@ -111,6 +115,22 @@
                             <td class="whitespace-nowrap px-5 py-3.5 text-end tabular-nums text-slate-700 dark:text-zinc-300">
                                 {{ number_format((float) $item->unit_price, 2) }}
                             </td>
+                            @if ($showLineDiscountColumn)
+                                <td class="whitespace-nowrap px-5 py-3.5 text-end tabular-nums text-slate-700 dark:text-zinc-300">
+                                    @if (bccomp($item->line_discount, '0', 2) > 0)
+                                        <span class="text-red-600 dark:text-red-400">
+                                            -{{ number_format((float) $item->line_discount, 2) }}
+                                        </span>
+                                        @if ($item->discount_type === \App\Enums\DiscountType::Percent)
+                                            <span class="block text-xs text-slate-500 dark:text-zinc-400">
+                                                ({{ number_format((float) $item->discount_value, 2) }}%)
+                                            </span>
+                                        @endif
+                                    @else
+                                        —
+                                    @endif
+                                </td>
+                            @endif
                             <td class="whitespace-nowrap px-5 py-3.5 text-end font-medium tabular-nums text-slate-900 dark:text-white">
                                 {{ number_format((float) $item->line_total, 2) }}
                             </td>
@@ -154,7 +174,15 @@
 
                 @if (bccomp($quotation->discount_total, '0', 2) > 0)
                     <div class="flex items-center justify-between">
-                        <dt class="text-slate-600 dark:text-zinc-400">{{ __('Discount') }}</dt>
+                        <dt class="text-slate-600 dark:text-zinc-400">
+                            @if ($quotation->discount_mode === \App\Enums\DiscountMode::Overall && $quotation->overall_discount_type === \App\Enums\DiscountType::Percent)
+                                {{ __('Overall Discount (:rate%)', ['rate' => number_format((float) $quotation->overall_discount_value, 2)]) }}
+                            @elseif ($quotation->discount_mode === \App\Enums\DiscountMode::Line)
+                                {{ __('Item Discounts') }}
+                            @else
+                                {{ __('Overall Discount') }}
+                            @endif
+                        </dt>
                         <dd class="font-medium tabular-nums text-red-600 dark:text-red-400">
                             -{{ $quotation->currency_code }} {{ number_format((float) $quotation->discount_total, 2) }}
                         </dd>
@@ -162,6 +190,15 @@
                 @endif
 
                 @if ($quotation->tax_enabled)
+                    @if (bccomp($quotation->discount_total, '0', 2) > 0)
+                        <div class="flex items-center justify-between">
+                            <dt class="text-slate-600 dark:text-zinc-400">{{ __('Taxable Amount') }}</dt>
+                            <dd class="font-medium tabular-nums text-slate-900 dark:text-white">
+                                {{ $quotation->currency_code }} {{ number_format((float) $quotation->taxable_amount, 2) }}
+                            </dd>
+                        </div>
+                    @endif
+
                     <div class="flex items-center justify-between">
                         <dt class="text-slate-600 dark:text-zinc-400">
                             {{ $quotation->tax_name ?? __('Tax') }} ({{ number_format((float) $quotation->tax_rate, 2) }}%)

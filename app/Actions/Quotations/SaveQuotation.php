@@ -86,9 +86,19 @@ class SaveQuotation
 
         $this->guardMutuallyExclusiveDiscounts($discountMode, $data);
 
-        $taxEnabled = $data['tax_enabled'] ?? $settings->tax_enabled;
-        $taxName = $taxEnabled ? ($data['tax_name'] ?? $settings->tax_name) : null;
-        $taxRate = $taxEnabled ? ($data['tax_rate'] ?? $settings->default_tax_rate) : '0.00';
+        if ($settings->allow_tax_override) {
+            $taxEnabled = $data['tax_enabled'] ?? $settings->tax_enabled;
+            $taxName = $taxEnabled ? ($this->nullableTrimmed($data['tax_name'] ?? null) ?? $settings->tax_name) : null;
+            $taxRate = $taxEnabled ? ($data['tax_rate'] ?? $settings->default_tax_rate) : '0.00';
+        } elseif ($quotation instanceof Quotation) {
+            $taxEnabled = $quotation->tax_enabled;
+            $taxName = $quotation->tax_enabled ? $quotation->tax_name : null;
+            $taxRate = $quotation->tax_enabled ? $quotation->tax_rate : '0.00';
+        } else {
+            $taxEnabled = $settings->tax_enabled;
+            $taxName = $settings->tax_enabled ? $settings->tax_name : null;
+            $taxRate = $settings->tax_enabled ? $settings->default_tax_rate : '0.00';
+        }
 
         try {
             $calculated = $this->calculator->calculate(

@@ -4,6 +4,7 @@ namespace App\Livewire\Quotations;
 
 use App\Actions\Quotations\SaveQuotation;
 use App\Enums\DiscountMode;
+use App\Enums\DiscountType;
 use App\Models\CompanySetting;
 use App\Models\Customer;
 use App\Models\Product;
@@ -14,6 +15,7 @@ use Carbon\CarbonImmutable;
 use Flux\Flux;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 use InvalidArgumentException;
 use Livewire\Component;
 
@@ -45,6 +47,14 @@ class Builder extends Component
 
     public string $currencyCode = 'LKR';
 
+    public string $discountMode = 'none';
+
+    public string $overallDiscountType = 'percent';
+
+    public string $overallDiscountValue = '0.00';
+
+    public bool $allowTaxOverride = true;
+
     public bool $taxEnabled = false;
 
     public string $taxName = 'VAT';
@@ -65,7 +75,9 @@ class Builder extends Component
      *     description: string,
      *     unit: string,
      *     quantity: string,
-     *     unit_price: string
+     *     unit_price: string,
+     *     discount_type: string,
+     *     discount_value: string
      * }>
      */
     public array $items = [];
@@ -74,6 +86,7 @@ class Builder extends Component
     {
         $settings = CompanySetting::current();
         $this->defaultValidityDays = $settings->default_validity_days;
+        $this->allowTaxOverride = $settings->allow_tax_override;
 
         if ($quotation instanceof Quotation && $quotation->exists) {
             if (! $quotation->isEditable()) {
@@ -87,6 +100,11 @@ class Builder extends Component
             $this->quotation_date = $quotation->quotation_date->toDateString();
             $this->valid_until = $quotation->valid_until->toDateString();
             $this->currencyCode = $quotation->currency_code;
+            $this->discountMode = $quotation->discount_mode->value;
+            $this->overallDiscountType = $quotation->overall_discount_type !== null
+                ? $quotation->overall_discount_type->value
+                : DiscountType::Percent->value;
+            $this->overallDiscountValue = $quotation->overall_discount_value;
             $this->taxEnabled = $quotation->tax_enabled;
             $this->taxName = $quotation->tax_name ?? $settings->tax_name;
             $this->taxRate = $quotation->tax_rate;
@@ -101,6 +119,8 @@ class Builder extends Component
                 'unit' => $item->unit,
                 'quantity' => $item->quantity,
                 'unit_price' => $item->unit_price,
+                'discount_type' => $item->discount_type !== null ? $item->discount_type->value : '',
+                'discount_value' => $item->discount_value,
             ])->all());
 
             return;
@@ -125,6 +145,20 @@ class Builder extends Component
                 $this->valid_until = $parsed->addDays($this->defaultValidityDays)->toDateString();
             }
         }
+    }
+
+    public function updatedDiscountMode(string $value): void
+    {
+        if ($value === DiscountMode::None->value) {
+            $this->overallDiscountValue = '0.00';
+            $this->clearLineDiscounts();
+        } elseif ($value === DiscountMode::Line->value) {
+            $this->overallDiscountValue = '0.00';
+        } elseif ($value === DiscountMode::Overall->value) {
+            $this->clearLineDiscounts();
+        }
+
+        $this->resetErrorBag(['discountMode', 'overallDiscountType', 'overallDiscountValue']);
     }
 
     public function selectCustomer(int $customerId): void
@@ -201,6 +235,8 @@ class Builder extends Component
             'unit' => $product->unit,
             'quantity' => '1.00',
             'unit_price' => $product->selling_price,
+            'discount_type' => '',
+            'discount_value' => '0.00',
         ];
 
         $this->productSearch = '';
@@ -217,6 +253,8 @@ class Builder extends Component
             'unit' => 'Piece',
             'quantity' => '1.00',
             'unit_price' => '0.00',
+            'discount_type' => '',
+            'discount_value' => '0.00',
         ];
 
         $this->resetErrorBag('items');
@@ -233,10 +271,11 @@ class Builder extends Component
 
     public function save(SaveQuotation $saveQuotation): void
     {
-        $this->validate([
+        $rules = [
             'customer_id' => ['required', 'integer', 'exists:customers,id'],
             'quotation_date' => ['required', 'date'],
             'valid_until' => ['required', 'date', 'after_or_equal:quotation_date'],
+            'discountMode' => ['required', Rule::enum(DiscountMode::class)],
             'notes' => ['nullable', 'string', 'max:5000'],
             'terms' => ['nullable', 'string', 'max:5000'],
             'items' => ['required', 'array', 'min:1'],
@@ -246,7 +285,31 @@ class Builder extends Component
             'items.*.unit' => ['required', 'string', 'max:30'],
             'items.*.quantity' => ['required', 'numeric', 'gt:0', 'max:9999999999.99', 'regex:/^\d{1,10}(\.\d{1,2})?$/'],
             'items.*.unit_price' => ['required', 'numeric', 'min:0', 'max:9999999999.99', 'regex:/^\d{1,10}(\.\d{1,2})?$/'],
-        ], [
+        ];
+
+        if ($this->discountMode === DiscountMode::Overall->value) {
+            $rules['overallDiscountType'] = ['required', Rule::enum(DiscountType::class)];
+            $rules['overallDiscountValue'] = [
+                'required',
+                'numeric',
+                'min:0',
+                $this->overallDiscountType === DiscountType::Percent->value ? 'max:100' : 'max:9999999999.99',
+                'regex:/^\d{1,10}(\.\d{1,2})?$/',
+            ];
+        }
+
+        if ($this->discountMode === DiscountMode::Line->value) {
+            $rules['items.*.discount_type'] = ['nullable', Rule::enum(DiscountType::class)];
+            $rules['items.*.discount_value'] = ['nullable', 'numeric', 'min:0', 'max:9999999999.99', 'regex:/^\d{1,10}(\.\d{1,2})?$/'];
+        }
+
+        if ($this->allowTaxOverride) {
+            $rules['taxEnabled'] = ['boolean'];
+            $rules['taxName'] = ['required_if:taxEnabled,true', 'nullable', 'string', 'max:30'];
+            $rules['taxRate'] = ['required_if:taxEnabled,true', 'nullable', 'numeric', 'min:0', 'max:100', 'regex:/^\d{1,3}(\.\d{1,2})?$/'];
+        }
+
+        $this->validate($rules, [
             'customer_id.required' => __('Please select a customer.'),
             'items.required' => __('Add at least one item to the quotation.'),
             'items.min' => __('Add at least one item to the quotation.'),
@@ -255,7 +318,34 @@ class Builder extends Component
             'items.*.unit' => __('unit'),
             'items.*.quantity' => __('quantity'),
             'items.*.unit_price' => __('unit price'),
+            'items.*.discount_type' => __('item discount type'),
+            'items.*.discount_value' => __('item discount value'),
+            'overallDiscountType' => __('overall discount type'),
+            'overallDiscountValue' => __('overall discount value'),
+            'taxName' => __('tax name'),
+            'taxRate' => __('tax rate'),
         ]);
+
+        $mode = DiscountMode::from($this->discountMode);
+
+        $normalizedItems = [];
+        foreach ($this->items as $item) {
+            $itemDiscountType = $mode === DiscountMode::Line && $item['discount_type'] !== ''
+                ? DiscountType::from($item['discount_type'])
+                : null;
+
+            $normalizedItems[] = [
+                'product_id' => $item['product_id'],
+                'product_name' => $item['product_name'],
+                'product_code' => $item['product_code'],
+                'description' => $item['description'],
+                'unit' => $item['unit'],
+                'quantity' => $item['quantity'],
+                'unit_price' => $item['unit_price'],
+                'discount_type' => $itemDiscountType,
+                'discount_value' => $itemDiscountType !== null ? ($item['discount_value'] !== '' ? $item['discount_value'] : '0.00') : '0.00',
+            ];
+        }
 
         /** @var User $actor */
         $actor = Auth::user();
@@ -266,13 +356,15 @@ class Builder extends Component
                 'customer_id' => (int) $this->customer_id,
                 'quotation_date' => $this->quotation_date,
                 'valid_until' => $this->valid_until,
-                'discount_mode' => DiscountMode::None,
+                'discount_mode' => $mode,
+                'overall_discount_type' => $mode === DiscountMode::Overall ? DiscountType::from($this->overallDiscountType) : null,
+                'overall_discount_value' => $mode === DiscountMode::Overall ? $this->overallDiscountValue : '0.00',
                 'tax_enabled' => $this->taxEnabled,
                 'tax_name' => $this->taxName,
                 'tax_rate' => $this->taxRate,
                 'notes' => $this->notes,
                 'terms' => $this->terms,
-                'items' => $this->items,
+                'items' => $normalizedItems,
             ],
             quotation: $this->quotation,
         );
@@ -328,7 +420,22 @@ class Builder extends Component
             'customerResults' => $customerResults,
             'productResults' => $productResults,
             'preview' => $preview,
+            'discountModes' => DiscountMode::cases(),
+            'discountTypes' => DiscountType::cases(),
         ])->title($isEditing ? __('Edit Quotation :number', ['number' => $this->quotation->quotation_number]) : __('Create Quotation'));
+    }
+
+    private function clearLineDiscounts(): void
+    {
+        $updated = [];
+
+        foreach ($this->items as $item) {
+            $item['discount_type'] = '';
+            $item['discount_value'] = '0.00';
+            $updated[] = $item;
+        }
+
+        $this->items = $updated;
     }
 
     /**
@@ -336,6 +443,7 @@ class Builder extends Component
      *
      * @return array{
      *     line_totals: array<int, string>,
+     *     line_discounts: array<int, string>,
      *     subtotal: string,
      *     discount_total: string,
      *     taxable_amount: string,
@@ -346,8 +454,10 @@ class Builder extends Component
     private function buildLivePreview(QuotationCalculationService $calculator): array
     {
         $lineTotals = [];
+        $lineDiscounts = [];
         $validItems = [];
         $indexMap = [];
+        $mode = DiscountMode::tryFrom($this->discountMode) ?? DiscountMode::None;
 
         foreach ($this->items as $index => $item) {
             $qty = trim($item['quantity']);
@@ -355,18 +465,25 @@ class Builder extends Component
 
             if (is_numeric($qty) && bccomp($qty, '0', 6) > 0 && is_numeric($price) && bccomp($price, '0', 6) >= 0) {
                 $indexMap[count($validItems)] = $index;
+                $discountType = $mode === DiscountMode::Line ? DiscountType::tryFrom($item['discount_type']) : null;
+                $discountValue = trim($item['discount_value']);
+
                 $validItems[] = [
                     'quantity' => $qty,
                     'unit_price' => $price,
+                    'discount_type' => $discountType,
+                    'discount_value' => ($discountType !== null && is_numeric($discountValue)) ? $discountValue : '0.00',
                 ];
             } else {
                 $lineTotals[$index] = '0.00';
+                $lineDiscounts[$index] = '0.00';
             }
         }
 
         if ($validItems === []) {
             return [
                 'line_totals' => $lineTotals,
+                'line_discounts' => $lineDiscounts,
                 'subtotal' => '0.00',
                 'discount_total' => '0.00',
                 'taxable_amount' => '0.00',
@@ -375,20 +492,28 @@ class Builder extends Component
             ];
         }
 
+        $overallType = $mode === DiscountMode::Overall ? DiscountType::tryFrom($this->overallDiscountType) : null;
+        $overallVal = trim($this->overallDiscountValue);
+        $taxRate = trim($this->taxRate);
+
         try {
             $result = $calculator->calculate(
                 items: $validItems,
-                discountMode: DiscountMode::None,
+                discountMode: $mode,
+                overallDiscountType: $overallType,
+                overallDiscountValue: is_numeric($overallVal) ? $overallVal : '0.00',
                 taxEnabled: $this->taxEnabled,
-                taxRate: $this->taxRate,
+                taxRate: is_numeric($taxRate) ? $taxRate : '0.00',
             );
 
             foreach ($result['items'] as $calcIndex => $calcItem) {
                 $lineTotals[$indexMap[$calcIndex]] = $calcItem['line_total'];
+                $lineDiscounts[$indexMap[$calcIndex]] = $calcItem['line_discount'];
             }
 
             return [
                 'line_totals' => $lineTotals,
+                'line_discounts' => $lineDiscounts,
                 'subtotal' => $result['subtotal'],
                 'discount_total' => $result['discount_total'],
                 'taxable_amount' => $result['taxable_amount'],
@@ -398,6 +523,7 @@ class Builder extends Component
         } catch (InvalidArgumentException) {
             return [
                 'line_totals' => $lineTotals,
+                'line_discounts' => $lineDiscounts,
                 'subtotal' => '0.00',
                 'discount_total' => '0.00',
                 'taxable_amount' => '0.00',

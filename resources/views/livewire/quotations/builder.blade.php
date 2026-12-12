@@ -10,7 +10,7 @@
                 </flux:badge>
             </div>
             <flux:text class="mt-1">
-                {{ __('Select a customer, add catalogue products or custom items, and save your quotation.') }}
+                {{ __('Select a customer, add catalogue products or custom items, configure discounts and tax, and save.') }}
             </flux:text>
         </div>
 
@@ -131,7 +131,7 @@
                     />
 
                     <div class="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600 dark:bg-zinc-900/60 dark:text-zinc-400">
-                        {{ __('Currency: :currency', ['currency' => $currencyCode]) }}
+                        {{ __('Currency: :currency · Tax-exclusive prices', ['currency' => $currencyCode]) }}
                     </div>
                 </div>
             </div>
@@ -282,6 +282,42 @@
                                     </div>
                                 </div>
 
+                                @if ($discountMode === 'line')
+                                    <div class="md:col-span-3">
+                                        <flux:select
+                                            wire:model.live="items.{{ $index }}.discount_type"
+                                            :label="__('Line discount')"
+                                        >
+                                            <flux:select.option value="">{{ __('No discount') }}</flux:select.option>
+                                            @foreach ($discountTypes as $typeOption)
+                                                <flux:select.option value="{{ $typeOption->value }}">{{ $typeOption->label() }}</flux:select.option>
+                                            @endforeach
+                                        </flux:select>
+                                    </div>
+
+                                    <div class="md:col-span-3">
+                                        <flux:input
+                                            wire:model.live.debounce.200ms="items.{{ $index }}.discount_value"
+                                            :label="$item['discount_type'] === 'percent' ? __('Discount (%)') : __('Discount amount')"
+                                            type="number"
+                                            step="0.01"
+                                            min="0"
+                                            :disabled="$item['discount_type'] === ''"
+                                        />
+                                    </div>
+
+                                    <div class="flex items-end md:col-span-6">
+                                        @if (bccomp($preview['line_discounts'][$index] ?? '0.00', '0', 2) > 0)
+                                            <span class="pb-2.5 text-xs font-medium text-red-600 dark:text-red-400">
+                                                {{ __('Line discount: -:currency :amount', [
+                                                    'currency' => $currencyCode,
+                                                    'amount' => number_format((float) ($preview['line_discounts'][$index] ?? '0.00'), 2),
+                                                ]) }}
+                                            </span>
+                                        @endif
+                                    </div>
+                                @endif
+
                                 <div class="md:col-span-4">
                                     <flux:input
                                         wire:model="items.{{ $index }}.product_code"
@@ -305,6 +341,99 @@
                     @endforeach
                 </div>
             @endif
+        </div>
+
+        {{-- Discount & Tax Configuration --}}
+        <div class="grid gap-6 lg:grid-cols-2">
+            <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs dark:border-zinc-700 dark:bg-zinc-800/60">
+                <flux:heading size="lg">{{ __('Discount') }}</flux:heading>
+                <flux:text class="mt-0.5 text-sm">
+                    {{ __('Choose one discount mode: none, per-item, or overall quotation discount.') }}
+                </flux:text>
+
+                <div class="mt-4 space-y-4">
+                    <flux:select wire:model.live="discountMode" :label="__('Discount mode')">
+                        @foreach ($discountModes as $modeOption)
+                            <flux:select.option value="{{ $modeOption->value }}">{{ $modeOption->label() }}</flux:select.option>
+                        @endforeach
+                    </flux:select>
+
+                    @if ($discountMode === 'overall')
+                        <div class="grid gap-4 sm:grid-cols-2">
+                            <flux:select wire:model.live="overallDiscountType" :label="__('Discount type')">
+                                @foreach ($discountTypes as $typeOption)
+                                    <flux:select.option value="{{ $typeOption->value }}">{{ $typeOption->label() }}</flux:select.option>
+                                @endforeach
+                            </flux:select>
+
+                            <flux:input
+                                wire:model.live.debounce.200ms="overallDiscountValue"
+                                :label="$overallDiscountType === 'percent' ? __('Discount (%)') : __('Discount amount (:currency)', ['currency' => $currencyCode])"
+                                type="number"
+                                step="0.01"
+                                min="0"
+                                :max="$overallDiscountType === 'percent' ? 100 : null"
+                                required
+                            />
+                        </div>
+                    @elseif ($discountMode === 'line')
+                        <flux:text class="text-xs">
+                            {{ __('Configure percentage or fixed discounts on each line item above.') }}
+                        </flux:text>
+                    @endif
+                </div>
+            </div>
+
+            <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs dark:border-zinc-700 dark:bg-zinc-800/60">
+                <flux:heading size="lg">{{ __('Tax') }}</flux:heading>
+                <flux:text class="mt-0.5 text-sm">
+                    @if ($allowTaxOverride)
+                        {{ __('Defaults come from Company Settings and can be overridden for this quotation.') }}
+                    @else
+                        {{ __('Tax settings are locked to Company Settings defaults.') }}
+                    @endif
+                </flux:text>
+
+                <div class="mt-4 space-y-4">
+                    @if ($allowTaxOverride)
+                        <flux:switch
+                            wire:model.live="taxEnabled"
+                            :label="__('Apply tax to this quotation')"
+                        />
+
+                        @if ($taxEnabled)
+                            <div class="grid gap-4 sm:grid-cols-2">
+                                <flux:input
+                                    wire:model.live.debounce.200ms="taxName"
+                                    :label="__('Tax name')"
+                                    type="text"
+                                    maxlength="30"
+                                    required
+                                    placeholder="VAT"
+                                />
+
+                                <flux:input
+                                    wire:model.live.debounce.200ms="taxRate"
+                                    :label="__('Tax rate (%)')"
+                                    type="number"
+                                    step="0.01"
+                                    min="0"
+                                    max="100"
+                                    required
+                                />
+                            </div>
+                        @endif
+                    @else
+                        <div class="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700 dark:border-zinc-700 dark:bg-zinc-900/60 dark:text-zinc-300">
+                            @if ($taxEnabled)
+                                {{ __(':name at :rate% (tax-exclusive)', ['name' => $taxName, 'rate' => number_format((float) $taxRate, 2)]) }}
+                            @else
+                                {{ __('Tax disabled') }}
+                            @endif
+                        </div>
+                    @endif
+                </div>
+            </div>
         </div>
 
         {{-- Notes, Terms & Summary --}}
@@ -337,10 +466,34 @@
                             </dd>
                         </div>
 
-                        @if ($taxEnabled)
+                        @if (bccomp($preview['discount_total'], '0', 2) > 0)
                             <div class="flex items-center justify-between">
                                 <dt class="text-slate-600 dark:text-zinc-400">
-                                    {{ $taxName }} ({{ number_format((float) $taxRate, 2) }}%)
+                                    @if ($discountMode === 'overall' && $overallDiscountType === 'percent')
+                                        {{ __('Discount (:rate%)', ['rate' => number_format((float) $overallDiscountValue, 2)]) }}
+                                    @else
+                                        {{ __('Discount') }}
+                                    @endif
+                                </dt>
+                                <dd class="font-medium tabular-nums text-red-600 dark:text-red-400">
+                                    -{{ $currencyCode }} {{ number_format((float) $preview['discount_total'], 2) }}
+                                </dd>
+                            </div>
+                        @endif
+
+                        @if ($taxEnabled)
+                            @if (bccomp($preview['discount_total'], '0', 2) > 0)
+                                <div class="flex items-center justify-between">
+                                    <dt class="text-slate-600 dark:text-zinc-400">{{ __('Taxable Amount') }}</dt>
+                                    <dd class="font-medium tabular-nums text-slate-900 dark:text-white">
+                                        {{ $currencyCode }} {{ number_format((float) $preview['taxable_amount'], 2) }}
+                                    </dd>
+                                </div>
+                            @endif
+
+                            <div class="flex items-center justify-between">
+                                <dt class="text-slate-600 dark:text-zinc-400">
+                                    {{ $taxName ?: __('Tax') }} ({{ number_format((float) $taxRate, 2) }}%)
                                 </dt>
                                 <dd class="font-medium tabular-nums text-slate-900 dark:text-white">
                                     {{ $currencyCode }} {{ number_format((float) $preview['tax_amount'], 2) }}
