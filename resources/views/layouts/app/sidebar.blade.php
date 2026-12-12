@@ -51,10 +51,9 @@
 
                     <flux:sidebar.item
                         icon="cube"
-                        badge="Soon"
-                        aria-disabled="true"
-                        tabindex="-1"
-                        class="pointer-events-none opacity-55"
+                        :href="route('products.index')"
+                        :current="request()->routeIs('products.*')"
+                        wire:navigate
                     >
                         {{ __('Product Catalogue') }}
                     </flux:sidebar.item>

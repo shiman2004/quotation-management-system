@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-12-12 — Phase 3_
+_Last updated: 2026-12-12 — Phase 4_
 
 ## Completed
 
@@ -52,6 +52,16 @@ _Last updated: 2026-12-12 — Phase 3_
   - `npm run build`: succeeded cleanly.
   - Live HTTP smoke test: `/customers` and `/customers/create` return 200.
 
+### Phase 4 — Product Catalogue
+- Merged `feature/phase-3-customers` into `main`; implemented Phase 4 on branch `feature/phase-4-products`.
+- Added `categories` and `products` migrations (`category_id` `nullOnDelete`, unique nullable `sku`, `decimal(12,2)` `selling_price`, `['is_active', 'category_id']` index, soft deletes), `Category` and `Product` models (`scopeActive`, `scopeSearch`), and factories.
+- Built class-based `App\Livewire\Products\Index` (15/page pagination, debounced search, category & status filters, detail modal, archive/activate toggle, soft-delete, category management modal) and `App\Livewire\Products\Form` (create & edit, `bcadd` 2-dp formatting, SKU uniqueness).
+- Wired `/products`, `/products/create`, and `/products/{product}/edit` routes and enabled the **Product Catalogue** sidebar link.
+- Verified:
+  - `composer test`: Pint passed, PHPStan level 7 passed (0 errors), PHPUnit passed (69 tests, 317 assertions).
+  - `npm run build`: succeeded cleanly.
+  - Live HTTP smoke test: `/products` and `/products/create` return 200.
+
 ## Environment (local, Windows)
 | Tool | Found | Notes |
 |------|-------|-------|
@@ -63,7 +73,7 @@ _Last updated: 2026-12-12 — Phase 3_
 | Git | 2.52.0 | Remote `origin` set to `https://github.com/shiman2004/quotation-management-system.git`. |
 
 ## Pending
-- Owner approval to start Phase 4 (Product Catalogue).
+- Owner approval to start Phase 5 (Quotation Builder).
 - Owner decisions listed in `Business-Rules.md` (`[PENDING]` items).
 
 ## Known Issues / Risks
