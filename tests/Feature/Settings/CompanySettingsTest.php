@@ -215,4 +215,25 @@ class CompanySettingsTest extends TestCase
         $this->assertSame(1, CompanySetting::query()->count());
         $this->assertSame('Custom Name', CompanySetting::current()->company_name);
     }
+
+    public function test_sidebar_displays_saved_company_name_and_logo(): void
+    {
+        Storage::fake('uploads');
+
+        $logoPath = UploadedFile::fake()->image('brand.png', 100, 100)->store('logos', 'uploads');
+        $this->assertIsString($logoPath);
+
+        $settings = CompanySetting::current();
+        $settings->company_name = 'CRAS';
+        $settings->logo_path = $logoPath;
+        $settings->save();
+
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('CRAS')
+            ->assertSee($settings->logoUrl(), false);
+    }
 }

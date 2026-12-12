@@ -156,6 +156,8 @@ class CompanySettings extends Component
         $this->logo = null;
 
         Flux::toast(variant: 'success', text: __('Company settings saved.'));
+
+        $this->redirect(route('company.settings'), navigate: true);
     }
 
     public function removeLogo(): void
@@ -174,6 +176,8 @@ class CompanySettings extends Component
         $this->logo = null;
 
         Flux::toast(variant: 'success', text: __('Company logo removed.'));
+
+        $this->redirect(route('company.settings'), navigate: true);
     }
 
     #[Computed]
