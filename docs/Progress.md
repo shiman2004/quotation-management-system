@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-12-12 — Phase 9_
+_Last updated: 2026-12-12 — Phase 10 (All Phases Complete)_
 
 ## Completed
 
@@ -116,6 +116,12 @@ _Last updated: 2026-12-12 — Phase 9_
   - `composer test`: Pint passed, PHPStan level 7 passed (0 errors), PHPUnit passed (108 tests, 575 assertions, zero N+1s).
   - `npm run build`: succeeded cleanly.
 
+### Phase 10 — cPanel Deployment & Documentation
+- Merged `feature/phase-9-security-optimisation` into `main`; implemented Phase 10 on branch `feature/phase-10-deployment-docs`.
+- Added root `README.md` with project overview, stack, local setup, verification commands, and documentation links.
+- Added `docs/Deployment-cPanel.md` with complete cPanel shared hosting deployment instructions, production `.env` template, document root options, permissions, post-deployment checklist, and update steps.
+- Merged Phase 10 into `main` and pushed all 10 phases to `origin/main`.
+
 ## Environment (local, Windows)
 | Tool | Found | Notes |
 |------|-------|-------|
@@ -127,7 +133,7 @@ _Last updated: 2026-12-12 — Phase 9_
 | Git | 2.52.0 | Remote `origin` set to `https://github.com/shiman2004/quotation-management-system.git`. |
 
 ## Pending
-- Owner approval to start Phase 10 (cPanel Deployment & Documentation).
+- None — all 10 development phases are complete. Ready for cPanel production deployment once hosting PHP/MySQL versions and any remaining `[PENDING]` business rules are confirmed.
 - Owner decisions listed in `Business-Rules.md` (`[PENDING]` items).
 
 ## Known Issues / Risks

@@ -14,7 +14,7 @@ Each phase requires explicit approval before starting. Each ends with tests + bu
 | 7 | Quotation PDF generation | ✅ Complete |
 | 8 | Quotation history & status management | ✅ Complete |
 | 9 | Testing, security & optimisation | ✅ Complete |
-| 10 | cPanel deployment & documentation | ⏳ |
+| 10 | cPanel deployment & documentation | ✅ Complete |
 
 ## Phase 1 — Completed
 1. Initialized Git repo on `main`, pushed docs to GitHub, and worked on branch `feature/phase-1-setup` with `.gitignore` excluding `.env`, `vendor`, `node_modules`, `public/build`, and `public/uploads`.
@@ -82,5 +82,11 @@ Each phase requires explicit approval before starting. Each ends with tests + bu
 3. Added `public/uploads/.htaccess` disabling directory listing and script execution inside `public/uploads/` on Apache/cPanel; updated `.gitignore` to track only `.htaccess` inside `public/uploads/`.
 4. Enabled `Model::preventLazyLoading()` and `Model::preventSilentlyDiscardingAttributes()` in non-production environments and consolidated `Dashboard` KPI stats into a single aggregate SQL query.
 5. Added `SecurityAndWorkflowTest` (security headers, unverified user blocks, XSS escaping, full end-to-end lifecycle); verified with `composer test` (Pint, PHPStan level 7, 108 PHPUnit tests / 575 assertions) and `npm run build`.
+
+## Phase 10 — Completed
+1. Merged `feature/phase-9-security-optimisation` into `main` and worked on branch `feature/phase-10-deployment-docs`.
+2. Created root `README.md` with feature overview, stack, local setup, quality checks, and documentation index.
+3. Created `docs/Deployment-cPanel.md` covering PHP 8.3+/extensions prerequisites, local production build (`npm run build` + `composer install --no-dev --optimize-autoloader`), document root options (Option A `/public` and Option B `public_html` fallback), production `.env`, `migrate --force` / `db:seed --force` / `optimize`, permissions, post-deployment verification checklist, and zero-downtime update steps.
+4. Verified final `composer test` (Pint, PHPStan level 7, 108 PHPUnit tests / 575 assertions) and `npm run build`, merged all phases into `main`, and pushed to GitHub.
 
 **Files/DB changes:** Laravel skeleton; migration adding `role`, `is_active` to `users`; seeder; layout/sidebar Blade; `app/Livewire/Dashboard/Dashboard.php` + view; `.env.example`.
