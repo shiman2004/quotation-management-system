@@ -89,9 +89,7 @@ class Builder extends Component
         $this->allowTaxOverride = $settings->allow_tax_override;
 
         if ($quotation instanceof Quotation && $quotation->exists) {
-            if (! $quotation->isEditable()) {
-                abort(403, 'This quotation is locked and can no longer be edited.');
-            }
+            $this->authorize('update', $quotation);
 
             $quotation->load('items');
 

@@ -32,6 +32,9 @@
     <div class="flex flex-1 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xs dark:border-zinc-700 dark:bg-zinc-800/60">
         <div class="flex items-center justify-between border-b border-slate-200 px-6 py-4 dark:border-zinc-700">
             <flux:heading size="lg" level="2">{{ __('Recent Quotations') }}</flux:heading>
+            <flux:button size="sm" variant="ghost" :href="route('quotations.index')" wire:navigate>
+                {{ __('View all') }}
+            </flux:button>
         </div>
 
         @if ($recentQuotations->isEmpty())

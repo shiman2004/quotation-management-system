@@ -36,4 +36,23 @@ enum QuotationStatus: string
     {
         return $this === self::Draft;
     }
+
+    /**
+     * Allowed manual status transitions from this status.
+     *
+     * @return list<self>
+     */
+    public function allowedTransitions(): array
+    {
+        return match ($this) {
+            self::Draft => [self::Sent, self::Expired],
+            self::Sent => [self::Accepted, self::Rejected, self::Expired, self::Draft],
+            self::Accepted, self::Rejected, self::Expired => [],
+        };
+    }
+
+    public function canTransitionTo(self $next): bool
+    {
+        return in_array($next, $this->allowedTransitions(), true);
+    }
 }

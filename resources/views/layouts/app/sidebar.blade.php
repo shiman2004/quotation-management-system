@@ -29,10 +29,9 @@
 
                     <flux:sidebar.item
                         icon="document-text"
-                        badge="Soon"
-                        aria-disabled="true"
-                        tabindex="-1"
-                        class="pointer-events-none opacity-55"
+                        :href="route('quotations.index')"
+                        :current="request()->routeIs('quotations.index', 'quotations.show', 'quotations.edit')"
+                        wire:navigate
                     >
                         {{ __('All Quotations') }}
                     </flux:sidebar.item>

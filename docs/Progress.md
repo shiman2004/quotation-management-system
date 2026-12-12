@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-12-12 — Phase 7_
+_Last updated: 2026-12-12 — Phase 8_
 
 ## Completed
 
@@ -95,6 +95,16 @@ _Last updated: 2026-12-12 — Phase 7_
   - `composer test`: Pint passed, PHPStan level 7 passed (0 errors), PHPUnit passed (98 tests, 488 assertions).
   - `npm run build`: succeeded cleanly.
 
+### Phase 8 — Quotation History & Status Management
+- Merged `feature/phase-7-pdf` into `main`; implemented Phase 8 on branch `feature/phase-8-history-status`.
+- Added `App\Policies\QuotationPolicy` (Admin-only delete; draft-only edit; Admin & Staff view/create/status updates) and wired authorization into `Index`, `Show`, `Builder`, and `QuotationPdfController`.
+- Added `allowedTransitions()` / `canTransitionTo()` to `QuotationStatus` and `scopeSearch()` to `Quotation`.
+- Built `App\Livewire\Quotations\Index` (15/page pagination, search, status & date-range filters, quick status menu, PDF download, admin-only soft-delete) and added status transition + admin delete controls to `Quotations\Show`.
+- Enabled **All Quotations** in sidebar and added **View all** link on Dashboard.
+- Verified:
+  - `composer test`: Pint passed, PHPStan level 7 passed (0 errors), PHPUnit passed (104 tests, 519 assertions).
+  - `npm run build`: succeeded cleanly.
+
 ## Environment (local, Windows)
 | Tool | Found | Notes |
 |------|-------|-------|
@@ -106,7 +116,7 @@ _Last updated: 2026-12-12 — Phase 7_
 | Git | 2.52.0 | Remote `origin` set to `https://github.com/shiman2004/quotation-management-system.git`. |
 
 ## Pending
-- Owner approval to start Phase 8 (Quotation History & Status Management).
+- Owner approval to start Phase 9 (Testing, Security & Optimisation).
 - Owner decisions listed in `Business-Rules.md` (`[PENDING]` items).
 
 ## Known Issues / Risks

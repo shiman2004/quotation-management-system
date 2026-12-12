@@ -16,8 +16,8 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2 print:hidden">
-            <flux:button variant="outline" icon="arrow-left" :href="route('dashboard')" wire:navigate>
-                {{ __('Dashboard') }}
+            <flux:button variant="outline" icon="arrow-left" :href="route('quotations.index')" wire:navigate>
+                {{ __('All Quotations') }}
             </flux:button>
 
             <flux:button
@@ -47,11 +47,39 @@
                 {{ __('Print') }}
             </flux:button>
 
+            @if ($allowedTransitions !== [])
+                <flux:dropdown>
+                    <flux:button variant="outline" icon-trailing="chevron-down">
+                        {{ __('Change Status') }}
+                    </flux:button>
+
+                    <flux:menu>
+                        @foreach ($allowedTransitions as $nextStatus)
+                            <flux:menu.item wire:click="updateStatus('{{ $nextStatus->value }}')">
+                                {{ __('Mark as :status', ['status' => $nextStatus->label()]) }}
+                            </flux:menu.item>
+                        @endforeach
+                    </flux:menu>
+                </flux:dropdown>
+            @endif
+
             @if ($quotation->isEditable())
                 <flux:button variant="primary" icon="pencil-square" :href="route('quotations.edit', $quotation)" wire:navigate>
                     {{ __('Edit Quotation') }}
                 </flux:button>
             @endif
+
+            @can('delete', $quotation)
+                <flux:button
+                    type="button"
+                    variant="danger"
+                    icon="trash"
+                    wire:click="deleteQuotation"
+                    wire:confirm="{{ __('Delete quotation :number? Its number will not be reused.', ['number' => $quotation->quotation_number]) }}"
+                >
+                    {{ __('Delete') }}
+                </flux:button>
+            @endcan
         </div>
     </div>
 

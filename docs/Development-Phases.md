@@ -12,7 +12,7 @@ Each phase requires explicit approval before starting. Each ends with tests + bu
 | 5 | Quotation builder (customer, items, snapshots, custom items, numbering, save) | ✅ Complete |
 | 6 | Discounts & tax calculations | ✅ Complete |
 | 7 | Quotation PDF generation | ✅ Complete |
-| 8 | Quotation history & status management | ⏳ |
+| 8 | Quotation history & status management | ✅ Complete |
 | 9 | Testing, security & optimisation | ⏳ |
 | 10 | cPanel deployment & documentation | ⏳ |
 
@@ -68,5 +68,12 @@ Each phase requires explicit approval before starting. Each ends with tests + bu
 3. Built corporate A4 template `resources/views/pdf/quotation.blade.php` with company block + logo, quotation meta, snapshotted customer block, multi-page-safe item table (with conditional line Discount column), financial summary, notes/terms, and signature area.
 4. Added `QuotationPdfController` (`preview` inline stream and `download` attachment), registered `/quotations/{quotation}/pdf/preview` and `/quotations/{quotation}/pdf/download`, and added **Preview PDF**, **Download PDF**, and **Print** actions to `Quotations\Show`.
 5. Verified with `composer test` (Pint, PHPStan level 7, 98 PHPUnit tests / 488 assertions) and `npm run build`.
+
+## Phase 8 — Completed
+1. Merged `feature/phase-7-pdf` into `main` and worked on branch `feature/phase-8-history-status`.
+2. Added `App\Policies\QuotationPolicy` (Admin & Staff view/create/updateStatus; draft-only `update`; Admin-only `delete`) and enforced it in `Builder`, `Show`, `Index`, and `QuotationPdfController`.
+3. Added explicit workflow transitions (`allowedTransitions()`, `canTransitionTo()`) on `QuotationStatus` (`Draft -> Sent | Expired`; `Sent -> Accepted | Rejected | Expired | Draft`; terminal states locked).
+4. Built class-based `App\Livewire\Quotations\Index` (paginated history, search by number/customer/company/phone, status filter, date range filter, quick status dropdown, PDF download, admin-only soft-delete) and enhanced `Quotations\Show` with status dropdown and admin-only delete.
+5. Enabled **All Quotations** in the sidebar and added **View all** link on the Dashboard; verified with `composer test` (Pint, PHPStan level 7, 104 PHPUnit tests / 519 assertions) and `npm run build`.
 
 **Files/DB changes:** Laravel skeleton; migration adding `role`, `is_active` to `users`; seeder; layout/sidebar Blade; `app/Livewire/Dashboard/Dashboard.php` + view; `.env.example`.

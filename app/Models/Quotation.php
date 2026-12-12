@@ -8,6 +8,7 @@ use App\Enums\QuotationStatus;
 use Carbon\CarbonInterface;
 use Database\Factories\QuotationFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -130,5 +131,30 @@ class Quotation extends Model
     public function isEditable(): bool
     {
         return $this->status->isEditable();
+    }
+
+    /**
+     * Filter quotations by number or snapshotted customer details.
+     *
+     * @param  Builder<self>  $query
+     * @return Builder<self>
+     */
+    public function scopeSearch(Builder $query, ?string $term): Builder
+    {
+        $trimmed = trim((string) $term);
+
+        if ($trimmed === '') {
+            return $query;
+        }
+
+        $escaped = addcslashes($trimmed, '%_\\');
+        $like = "%{$escaped}%";
+
+        return $query->where(function (Builder $sub) use ($like): void {
+            $sub->where('quotation_number', 'like', $like)
+                ->orWhere('customer_name', 'like', $like)
+                ->orWhere('customer_company', 'like', $like)
+                ->orWhere('customer_phone', 'like', $like);
+        });
     }
 }
