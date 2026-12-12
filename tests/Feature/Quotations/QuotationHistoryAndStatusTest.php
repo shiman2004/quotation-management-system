@@ -104,7 +104,7 @@ class QuotationHistoryAndStatusTest extends TestCase
         $this->assertSame(QuotationStatus::Draft, $quotation->refresh()->status);
     }
 
-    public function test_staff_cannot_delete_quotations(): void
+    public function test_staff_can_delete_quotations(): void
     {
         $staff = User::factory()->create();
         $quotation = Quotation::factory()->create();
@@ -113,13 +113,9 @@ class QuotationHistoryAndStatusTest extends TestCase
 
         Livewire::test(Index::class)
             ->call('deleteQuotation', $quotation->id)
-            ->assertForbidden();
+            ->assertHasNoErrors();
 
-        Livewire::test(Show::class, ['quotation' => $quotation])
-            ->call('deleteQuotation')
-            ->assertForbidden();
-
-        $this->assertNotSoftDeleted('quotations', ['id' => $quotation->id]);
+        $this->assertSoftDeleted('quotations', ['id' => $quotation->id]);
     }
 
     public function test_admin_can_soft_delete_quotation_and_number_is_never_reused(): void

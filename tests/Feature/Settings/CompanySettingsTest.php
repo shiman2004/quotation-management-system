@@ -22,18 +22,19 @@ class CompanySettingsTest extends TestCase
             ->assertRedirect(route('login'));
     }
 
-    public function test_staff_users_cannot_access_company_settings(): void
+    public function test_staff_users_can_access_company_settings(): void
     {
         $staff = User::factory()->create();
 
         $this->actingAs($staff)
             ->get(route('company.settings'))
-            ->assertForbidden();
+            ->assertOk()
+            ->assertSee('Company settings');
 
         $this->actingAs($staff)
             ->get(route('dashboard'))
             ->assertOk()
-            ->assertDontSee('Company Settings');
+            ->assertSee('Company Settings');
     }
 
     public function test_admin_users_can_view_company_settings_page(): void
@@ -191,13 +192,13 @@ class CompanySettingsTest extends TestCase
             ]);
     }
 
-    public function test_staff_cannot_mount_company_settings_component(): void
+    public function test_staff_can_mount_company_settings_component(): void
     {
         $staff = User::factory()->create();
         $this->actingAs($staff);
 
         Livewire::test(CompanySettings::class)
-            ->assertForbidden();
+            ->assertOk();
     }
 
     public function test_company_setting_seeder_is_idempotent(): void

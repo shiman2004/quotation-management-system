@@ -58,6 +58,17 @@
                 </flux:sidebar.group>
 
                 <flux:sidebar.group :heading="__('System')" class="grid">
+                    @can('manage-users')
+                        <flux:sidebar.item
+                            icon="user-group"
+                            :href="route('users.index')"
+                            :current="request()->routeIs('users.*')"
+                            wire:navigate
+                        >
+                            {{ __('Users') }}
+                        </flux:sidebar.item>
+                    @endcan
+
                     @can('manage-settings')
                         <flux:sidebar.item
                             icon="building-office-2"

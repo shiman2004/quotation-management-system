@@ -9,6 +9,7 @@ use App\Livewire\Products\Index as ProductIndex;
 use App\Livewire\Quotations\Builder as QuotationBuilder;
 use App\Livewire\Quotations\Index as QuotationIndex;
 use App\Livewire\Quotations\Show as QuotationShow;
+use App\Livewire\Users\Index as UserIndex;
 use Illuminate\Support\Facades\Route;
 
 // No public pages: the root URL sends guests to login and users to the dashboard.
@@ -31,6 +32,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::livewire('quotations/{quotation}/edit', QuotationBuilder::class)->name('quotations.edit');
     Route::get('quotations/{quotation}/pdf/preview', [QuotationPdfController::class, 'preview'])->name('quotations.pdf.preview');
     Route::get('quotations/{quotation}/pdf/download', [QuotationPdfController::class, 'download'])->name('quotations.pdf.download');
+
+    Route::livewire('users', UserIndex::class)
+        ->middleware(['can:manage-users'])
+        ->name('users.index');
 });
 
 require __DIR__.'/settings.php';

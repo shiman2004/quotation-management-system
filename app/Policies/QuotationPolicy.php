@@ -34,6 +34,6 @@ class QuotationPolicy
 
     public function delete(User $user, Quotation $quotation): bool
     {
-        return $user->isAdmin();
+        return true;
     }
 }
