@@ -7,7 +7,7 @@ Each phase requires explicit approval before starting. Each ends with tests + bu
 | 0 | Project analysis & foundation planning | ✅ Complete |
 | 1 | Laravel project setup (auth, layout, sidebar, Tailwind, Livewire, initial dashboard) | ✅ Complete |
 | 2 | Company settings | ✅ Complete |
-| 3 | Customer management | ⏳ |
+| 3 | Customer management | ✅ Complete |
 | 4 | Product catalogue | ⏳ |
 | 5 | Quotation builder (customer, items, snapshots, custom items, numbering, save) | ⏳ |
 | 6 | Discounts & tax calculations | ⏳ |
@@ -33,5 +33,12 @@ Each phase requires explicit approval before starting. Each ends with tests + bu
 4. Defined `manage-settings` Gate (admin only) in `AppServiceProvider`; protected `/settings/company` route and `CompanySettings` Livewire actions; surfaced navigation link only to admins.
 5. Built class-based `App\Livewire\Settings\CompanySettings` + view with company profile, PNG/JPG/WebP logo upload/preview/remove (max 2 MB, SVG rejected, old file cleanup), quotation defaults (currency, prefix with live next-number preview, validity days, default terms), and tax configuration (`tax_enabled`, `tax_name`, `default_tax_rate`, `allow_tax_override`).
 6. Verified with `composer test` (Pint, PHPStan level 7, 51 PHPUnit tests / 187 assertions), `npm run build`, and live HTTP smoke test.
+
+## Phase 3 — Completed
+1. Merged `feature/phase-2-company-settings` into `main` and worked on branch `feature/phase-3-customers`.
+2. Added `customers` migration (indexed `name`, `phone`, soft deletes), `App\Models\Customer` model (`scopeSearch()`, `displayLabel()`), and `CustomerFactory`.
+3. Built class-based `App\Livewire\Customers\Index` (paginated list, debounced search across name/company/phone/email, detail view modal, soft-delete with confirmation, empty states) and `App\Livewire\Customers\Form` (create & edit with validation).
+4. Registered `/customers`, `/customers/create`, and `/customers/{customer}/edit` routes for authenticated users and enabled **Customers** in the sidebar.
+5. Verified with `composer test` (Pint, PHPStan level 7, 60 PHPUnit tests / 244 assertions), `npm run build`, and live HTTP smoke test.
 
 **Files/DB changes:** Laravel skeleton; migration adding `role`, `is_active` to `users`; seeder; layout/sidebar Blade; `app/Livewire/Dashboard/Dashboard.php` + view; `.env.example`.

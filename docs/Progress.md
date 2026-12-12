@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-12-12 — Phase 2_
+_Last updated: 2026-12-12 — Phase 3_
 
 ## Completed
 
@@ -42,6 +42,16 @@ _Last updated: 2026-12-12 — Phase 2_
   - `npm run build`: succeeded cleanly.
   - Live HTTP smoke test: `/settings/company` returns 200 with form and `QT-00001` preview.
 
+### Phase 3 — Customer Management
+- Merged `feature/phase-2-company-settings` into `main`; implemented Phase 3 on branch `feature/phase-3-customers`.
+- Added `customers` migration (`name` and `phone` indexed, soft deletes), `App\Models\Customer` (`scopeSearch`, `displayLabel`), and `CustomerFactory`.
+- Built class-based `App\Livewire\Customers\Index` (15/page pagination, debounced search across name/company/phone/email, customer detail modal, soft-delete confirmation, empty states) and `App\Livewire\Customers\Form` (create & edit).
+- Wired `/customers`, `/customers/create`, and `/customers/{customer}/edit` routes and enabled the **Customers** sidebar link.
+- Verified:
+  - `composer test`: Pint passed, PHPStan level 7 passed (0 errors), PHPUnit passed (60 tests, 244 assertions).
+  - `npm run build`: succeeded cleanly.
+  - Live HTTP smoke test: `/customers` and `/customers/create` return 200.
+
 ## Environment (local, Windows)
 | Tool | Found | Notes |
 |------|-------|-------|
@@ -53,7 +63,7 @@ _Last updated: 2026-12-12 — Phase 2_
 | Git | 2.52.0 | Remote `origin` set to `https://github.com/shiman2004/quotation-management-system.git`. |
 
 ## Pending
-- Owner approval to start Phase 3 (Customer Management).
+- Owner approval to start Phase 4 (Product Catalogue).
 - Owner decisions listed in `Business-Rules.md` (`[PENDING]` items).
 
 ## Known Issues / Risks

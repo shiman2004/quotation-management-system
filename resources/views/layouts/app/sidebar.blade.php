@@ -42,10 +42,9 @@
                 <flux:sidebar.group :heading="__('Directory')" class="grid">
                     <flux:sidebar.item
                         icon="users"
-                        badge="Soon"
-                        aria-disabled="true"
-                        tabindex="-1"
-                        class="pointer-events-none opacity-55"
+                        :href="route('customers.index')"
+                        :current="request()->routeIs('customers.*')"
+                        wire:navigate
                     >
                         {{ __('Customers') }}
                     </flux:sidebar.item>
