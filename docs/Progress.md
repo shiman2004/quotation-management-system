@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-12-12 — Phase 1_
+_Last updated: 2026-12-12 — Phase 2_
 
 ## Completed
 
@@ -28,6 +28,20 @@ _Last updated: 2026-12-12 — Phase 1_
   - `npm run build`: succeeded cleanly.
   - Live HTTP smoke test: `/login` 200, `/register` 404, seeded admin login redirects to `/dashboard` 200.
 
+### Phase 2 — Company Settings
+- Merged `feature/phase-1-setup` into `main`; implemented Phase 2 on branch `feature/phase-2-company-settings`.
+- Added `company_settings` migration, `App\Models\CompanySetting` model (`current()`, `logoUrl()`, `logoAbsolutePath()`, `nextQuotationNumberPreview()`), and idempotent `CompanySettingSeeder` (wired into `DatabaseSeeder`).
+- Added `uploads` disk rooted at `public/uploads` in `config/filesystems.php`.
+- Defined `manage-settings` Gate (admin only) in `AppServiceProvider`; guarded `/settings/company`, Livewire actions, sidebar link, and settings sub-nav link.
+- Built class-based `App\Livewire\Settings\CompanySettings` with:
+  - Company profile fields + logo upload (PNG/JPG/WebP, max 2 MB, random filename on `uploads` disk, SVG rejected, automatic cleanup on replace/remove).
+  - Quotation defaults: 3-letter currency code (normalized uppercase), quotation prefix with live next-number preview (`QT-00001`), validity days (1–365), default terms; `next_quotation_number` protected from accidental reset.
+  - Tax configuration: `tax_enabled`, `tax_name`, `default_tax_rate` (0–100, 2 dp via `bcadd`), `allow_tax_override`.
+- Verified:
+  - `composer test`: Pint passed, PHPStan level 7 passed (0 errors), PHPUnit passed (51 tests, 187 assertions).
+  - `npm run build`: succeeded cleanly.
+  - Live HTTP smoke test: `/settings/company` returns 200 with form and `QT-00001` preview.
+
 ## Environment (local, Windows)
 | Tool | Found | Notes |
 |------|-------|-------|
@@ -39,7 +53,7 @@ _Last updated: 2026-12-12 — Phase 1_
 | Git | 2.52.0 | Remote `origin` set to `https://github.com/shiman2004/quotation-management-system.git`. |
 
 ## Pending
-- Owner approval to start Phase 2 (Company Settings).
+- Owner approval to start Phase 3 (Customer Management).
 - Owner decisions listed in `Business-Rules.md` (`[PENDING]` items).
 
 ## Known Issues / Risks

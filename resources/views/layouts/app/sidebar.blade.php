@@ -62,6 +62,17 @@
                 </flux:sidebar.group>
 
                 <flux:sidebar.group :heading="__('System')" class="grid">
+                    @can('manage-settings')
+                        <flux:sidebar.item
+                            icon="building-office-2"
+                            :href="route('company.settings')"
+                            :current="request()->routeIs('company.settings')"
+                            wire:navigate
+                        >
+                            {{ __('Company Settings') }}
+                        </flux:sidebar.item>
+                    @endcan
+
                     <flux:sidebar.item
                         icon="cog"
                         :href="route('profile.edit')"

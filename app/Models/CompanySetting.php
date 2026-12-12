@@ -1,0 +1,122 @@
+<?php
+
+namespace App\Models;
+
+use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
+
+/**
+ * @property int $id
+ * @property string $company_name
+ * @property string|null $logo_path
+ * @property string|null $address
+ * @property string|null $phone
+ * @property string|null $email
+ * @property string|null $website
+ * @property string|null $tax_registration_no
+ * @property string $currency_code
+ * @property string $quotation_prefix
+ * @property int $next_quotation_number
+ * @property int $default_validity_days
+ * @property string|null $default_terms
+ * @property bool $tax_enabled
+ * @property string $tax_name
+ * @property string $default_tax_rate
+ * @property bool $allow_tax_override
+ * @property CarbonInterface|null $created_at
+ * @property CarbonInterface|null $updated_at
+ */
+#[Fillable([
+    'company_name',
+    'logo_path',
+    'address',
+    'phone',
+    'email',
+    'website',
+    'tax_registration_no',
+    'currency_code',
+    'quotation_prefix',
+    'default_validity_days',
+    'default_terms',
+    'tax_enabled',
+    'tax_name',
+    'default_tax_rate',
+    'allow_tax_override',
+])]
+class CompanySetting extends Model
+{
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'next_quotation_number' => 'integer',
+            'default_validity_days' => 'integer',
+            'tax_enabled' => 'boolean',
+            'default_tax_rate' => 'decimal:2',
+            'allow_tax_override' => 'boolean',
+        ];
+    }
+
+    /**
+     * Return the single company settings row, creating sensible defaults if missing.
+     */
+    public static function current(): self
+    {
+        $existing = self::query()->first();
+
+        if ($existing instanceof self) {
+            return $existing;
+        }
+
+        return self::query()->create([
+            'company_name' => (string) config('app.name', 'My Company'),
+            'currency_code' => 'LKR',
+            'quotation_prefix' => 'QT-',
+            'default_validity_days' => 30,
+            'tax_enabled' => false,
+            'tax_name' => 'VAT',
+            'default_tax_rate' => '0.00',
+            'allow_tax_override' => true,
+        ])->refresh();
+    }
+
+    /**
+     * Public URL for the uploaded company logo, if one exists.
+     */
+    public function logoUrl(): ?string
+    {
+        if (blank($this->logo_path)) {
+            return null;
+        }
+
+        return Storage::disk('uploads')->url($this->logo_path);
+    }
+
+    /**
+     * Absolute filesystem path for the company logo (used by DomPDF).
+     */
+    public function logoAbsolutePath(): ?string
+    {
+        if (blank($this->logo_path)) {
+            return null;
+        }
+
+        $disk = Storage::disk('uploads');
+
+        return $disk->exists($this->logo_path) ? $disk->path($this->logo_path) : null;
+    }
+
+    /**
+     * Preview of the next quotation number to be issued.
+     */
+    public function nextQuotationNumberPreview(?string $prefix = null): string
+    {
+        $effectivePrefix = $prefix ?? $this->quotation_prefix;
+
+        return $effectivePrefix.str_pad((string) $this->next_quotation_number, 5, '0', STR_PAD_LEFT);
+    }
+}
