@@ -2,6 +2,8 @@
 
 namespace App\Livewire\Dashboard;
 
+use App\Enums\QuotationStatus;
+use App\Models\Quotation;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -10,25 +12,41 @@ use Livewire\Component;
 class Dashboard extends Component
 {
     /**
-     * Summary cards. Values are placeholders until the quotations
-     * module exists (wired up in Phase 5/8).
+     * Summary KPI cards wired to live quotations data.
      *
-     * @return list<array{label: string, icon: string, value: string|null}>
+     * @return list<array{label: string, icon: string, value: int}>
      */
     public function stats(): array
     {
+        $total = Quotation::query()->count();
+        $thisMonth = Quotation::query()
+            ->whereBetween('quotation_date', [now()->startOfMonth()->toDateString(), now()->endOfMonth()->toDateString()])
+            ->count();
+        $pending = Quotation::query()
+            ->whereIn('status', [QuotationStatus::Draft, QuotationStatus::Sent])
+            ->count();
+        $accepted = Quotation::query()
+            ->where('status', QuotationStatus::Accepted)
+            ->count();
+
         return [
-            ['label' => __('Total quotations'), 'icon' => 'document-text', 'value' => null],
-            ['label' => __('Created this month'), 'icon' => 'calendar-days', 'value' => null],
-            ['label' => __('Pending (Draft + Sent)'), 'icon' => 'clock', 'value' => null],
-            ['label' => __('Accepted'), 'icon' => 'check-circle', 'value' => null],
+            ['label' => __('Total quotations'), 'icon' => 'document-text', 'value' => $total],
+            ['label' => __('Created this month'), 'icon' => 'calendar-days', 'value' => $thisMonth],
+            ['label' => __('Pending (Draft + Sent)'), 'icon' => 'clock', 'value' => $pending],
+            ['label' => __('Accepted'), 'icon' => 'check-circle', 'value' => $accepted],
         ];
     }
 
     public function render(): View
     {
+        $recentQuotations = Quotation::query()
+            ->latest('id')
+            ->limit(5)
+            ->get();
+
         return view('livewire.dashboard.dashboard', [
             'stats' => $this->stats(),
+            'recentQuotations' => $recentQuotations,
         ]);
     }
 }

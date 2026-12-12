@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-12-12 — Phase 4_
+_Last updated: 2026-12-12 — Phase 5_
 
 ## Completed
 
@@ -62,6 +62,20 @@ _Last updated: 2026-12-12 — Phase 4_
   - `npm run build`: succeeded cleanly.
   - Live HTTP smoke test: `/products` and `/products/create` return 200.
 
+### Phase 5 — Quotation Builder
+- Branched `feature/phase-5-quotation-builder` from `main`.
+- Added `QuotationStatus`, `DiscountMode`, and `DiscountType` enums, `quotations` and `quotation_items` migrations (`restrictOnDelete` on customer/user/quotation FKs, `nullOnDelete` on `product_id`, soft deletes on quotations), models, and factories.
+- Implemented core domain layer:
+  - `QuotationCalculationService`: pure stateless `bcmath` string arithmetic with half-up 2-dp rounding at each step.
+  - `DocumentNumberService`: row-locked (`lockForUpdate`) sequential numbering (`{prefix}{5-digit sequence}`, naturally expands past 99999).
+  - `SaveQuotation` action: validates business rules, recomputes totals server-side, snapshots customer/product/tax data, assigns number on create inside one DB transaction, enforces draft-only editing.
+- Built class-based `App\Livewire\Quotations\Builder` (searchable customer picker + inline New Customer modal, active-only catalogue picker with snapshotting & price override, custom items, live totals preview) and `App\Livewire\Quotations\Show`.
+- Wired real quotation counts and recent quotations into `Dashboard`, registered `/quotations/create`, `/quotations/{quotation}`, and `/quotations/{quotation}/edit`, and enabled **Create Quotation** in the sidebar.
+- Verified:
+  - `composer test`: Pint passed, PHPStan level 7 passed (0 errors), PHPUnit passed (84 tests, 405 assertions).
+  - `npm run build`: succeeded cleanly.
+  - Live HTTP smoke test: `/quotations/create` returns 200 with `Next: QT-00001`.
+
 ## Environment (local, Windows)
 | Tool | Found | Notes |
 |------|-------|-------|
@@ -73,7 +87,7 @@ _Last updated: 2026-12-12 — Phase 4_
 | Git | 2.52.0 | Remote `origin` set to `https://github.com/shiman2004/quotation-management-system.git`. |
 
 ## Pending
-- Owner approval to start Phase 5 (Quotation Builder).
+- Owner approval to start Phase 6 (Discounts & Tax Calculations).
 - Owner decisions listed in `Business-Rules.md` (`[PENDING]` items).
 
 ## Known Issues / Risks

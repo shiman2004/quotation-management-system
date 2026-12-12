@@ -9,7 +9,7 @@ Each phase requires explicit approval before starting. Each ends with tests + bu
 | 2 | Company settings | ✅ Complete |
 | 3 | Customer management | ✅ Complete |
 | 4 | Product catalogue | ✅ Complete |
-| 5 | Quotation builder (customer, items, snapshots, custom items, numbering, save) | ⏳ |
+| 5 | Quotation builder (customer, items, snapshots, custom items, numbering, save) | ✅ Complete |
 | 6 | Discounts & tax calculations | ⏳ |
 | 7 | Quotation PDF generation | ⏳ |
 | 8 | Quotation history & status management | ⏳ |
@@ -47,5 +47,12 @@ Each phase requires explicit approval before starting. Each ends with tests + bu
 3. Built class-based `App\Livewire\Products\Index` (paginated catalogue, search, category & status filters, product detail modal, archive/activate toggle, soft-delete, and inline Category management modal) and `App\Livewire\Products\Form` (create & edit with `bcadd` decimal formatting and SKU uniqueness).
 4. Registered `/products`, `/products/create`, and `/products/{product}/edit` routes and enabled **Product Catalogue** in the sidebar.
 5. Verified with `composer test` (Pint, PHPStan level 7, 69 PHPUnit tests / 317 assertions), `npm run build`, and live HTTP smoke test.
+
+## Phase 5 — Completed
+1. Branched `feature/phase-5-quotation-builder` from `main`.
+2. Added `QuotationStatus`, `DiscountMode`, and `DiscountType` enums, `quotations` and `quotation_items` migrations (matching `Database.md`, with `restrictOnDelete` on historical FKs and soft deletes on quotations), `Quotation` and `QuotationItem` models, and factories.
+3. Implemented `QuotationCalculationService` (pure stateless `bcmath` string arithmetic with half-up 2-decimal rounding at every step), `DocumentNumberService` (`SELECT ... FOR UPDATE` row-locked sequential numbering), and `SaveQuotation` action (transactional save, server-side recalculation, customer + product + tax snapshots, mutually-exclusive discount guard, draft-only edit enforcement).
+4. Built class-based `App\Livewire\Quotations\Builder` (customer picker + inline New Customer modal, active-only catalogue product search with snapshot & price override, custom items, live preview totals) and `App\Livewire\Quotations\Show`; wired real quotation KPI stats and recent quotations list into `Dashboard`; enabled **Create Quotation** in the sidebar.
+5. Verified with `composer test` (Pint, PHPStan level 7, 84 PHPUnit tests / 405 assertions), `npm run build`, and live HTTP smoke test.
 
 **Files/DB changes:** Laravel skeleton; migration adding `role`, `is_active` to `users`; seeder; layout/sidebar Blade; `app/Livewire/Dashboard/Dashboard.php` + view; `.env.example`.

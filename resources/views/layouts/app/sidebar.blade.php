@@ -20,10 +20,9 @@
                 <flux:sidebar.group :heading="__('Quotations')" class="grid">
                     <flux:sidebar.item
                         icon="document-plus"
-                        badge="Soon"
-                        aria-disabled="true"
-                        tabindex="-1"
-                        class="pointer-events-none opacity-55"
+                        :href="route('quotations.create')"
+                        :current="request()->routeIs('quotations.create')"
+                        wire:navigate
                     >
                         {{ __('Create Quotation') }}
                     </flux:sidebar.item>
