@@ -31,9 +31,9 @@
         }
 
         .company-logo {
-            max-height: 54px;
-            max-width: 180px;
-            margin-bottom: 6px;
+            max-height: 85px;
+            max-width: 240px;
+            margin-bottom: 8px;
         }
 
         .company-name {
@@ -79,17 +79,6 @@
             color: #0f172a;
             text-align: right;
             white-space: nowrap;
-        }
-
-        .status-badge {
-            display: inline-block;
-            padding: 2px 8px;
-            font-size: 8pt;
-            font-weight: bold;
-            text-transform: uppercase;
-            border-radius: 3px;
-            background-color: #e2e8f0;
-            color: #1e293b;
         }
 
         .customer-box {
@@ -310,12 +299,6 @@
                     <tr>
                         <td class="meta-label">Valid Until:</td>
                         <td class="meta-value">{{ $quotation->valid_until->format('d M Y') }}</td>
-                    </tr>
-                    <tr>
-                        <td class="meta-label">Status:</td>
-                        <td class="meta-value">
-                            <span class="status-badge">{{ $quotation->status->label() }}</span>
-                        </td>
                     </tr>
                 </table>
             </td>
