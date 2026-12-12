@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-12-12 — Phase 8_
+_Last updated: 2026-12-12 — Phase 9_
 
 ## Completed
 
@@ -105,6 +105,17 @@ _Last updated: 2026-12-12 — Phase 8_
   - `composer test`: Pint passed, PHPStan level 7 passed (0 errors), PHPUnit passed (104 tests, 519 assertions).
   - `npm run build`: succeeded cleanly.
 
+### Phase 9 — Testing, Security & Optimisation
+- Merged `feature/phase-8-history-status` into `main`; implemented Phase 9 on branch `feature/phase-9-security-optimisation`.
+- Verified `composer audit`: 0 security vulnerability advisories.
+- Added `AddSecurityHeaders` middleware (`X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`) to `web` middleware.
+- Added `public/uploads/.htaccess` blocking directory listing and PHP/script execution on Apache/cPanel.
+- Enabled `Model::preventLazyLoading()` and `Model::preventSilentlyDiscardingAttributes()` in non-production; consolidated `Dashboard` KPI queries into a single aggregate SQL query.
+- Added `SecurityAndWorkflowTest` covering headers, unverified user access, XSS escaping, and full end-to-end quotation lifecycle.
+- Verified:
+  - `composer test`: Pint passed, PHPStan level 7 passed (0 errors), PHPUnit passed (108 tests, 575 assertions, zero N+1s).
+  - `npm run build`: succeeded cleanly.
+
 ## Environment (local, Windows)
 | Tool | Found | Notes |
 |------|-------|-------|
@@ -116,7 +127,7 @@ _Last updated: 2026-12-12 — Phase 8_
 | Git | 2.52.0 | Remote `origin` set to `https://github.com/shiman2004/quotation-management-system.git`. |
 
 ## Pending
-- Owner approval to start Phase 9 (Testing, Security & Optimisation).
+- Owner approval to start Phase 10 (cPanel Deployment & Documentation).
 - Owner decisions listed in `Business-Rules.md` (`[PENDING]` items).
 
 ## Known Issues / Risks

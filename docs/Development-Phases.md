@@ -13,7 +13,7 @@ Each phase requires explicit approval before starting. Each ends with tests + bu
 | 6 | Discounts & tax calculations | ✅ Complete |
 | 7 | Quotation PDF generation | ✅ Complete |
 | 8 | Quotation history & status management | ✅ Complete |
-| 9 | Testing, security & optimisation | ⏳ |
+| 9 | Testing, security & optimisation | ✅ Complete |
 | 10 | cPanel deployment & documentation | ⏳ |
 
 ## Phase 1 — Completed
@@ -75,5 +75,12 @@ Each phase requires explicit approval before starting. Each ends with tests + bu
 3. Added explicit workflow transitions (`allowedTransitions()`, `canTransitionTo()`) on `QuotationStatus` (`Draft -> Sent | Expired`; `Sent -> Accepted | Rejected | Expired | Draft`; terminal states locked).
 4. Built class-based `App\Livewire\Quotations\Index` (paginated history, search by number/customer/company/phone, status filter, date range filter, quick status dropdown, PDF download, admin-only soft-delete) and enhanced `Quotations\Show` with status dropdown and admin-only delete.
 5. Enabled **All Quotations** in the sidebar and added **View all** link on the Dashboard; verified with `composer test` (Pint, PHPStan level 7, 104 PHPUnit tests / 519 assertions) and `npm run build`.
+
+## Phase 9 — Completed
+1. Merged `feature/phase-8-history-status` into `main`, branched `feature/phase-9-security-optimisation`, and verified `composer audit` (0 security advisories).
+2. Added `App\Http\Middleware\AddSecurityHeaders` (`X-Frame-Options: SAMEORIGIN`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`) to the `web` middleware group.
+3. Added `public/uploads/.htaccess` disabling directory listing and script execution inside `public/uploads/` on Apache/cPanel; updated `.gitignore` to track only `.htaccess` inside `public/uploads/`.
+4. Enabled `Model::preventLazyLoading()` and `Model::preventSilentlyDiscardingAttributes()` in non-production environments and consolidated `Dashboard` KPI stats into a single aggregate SQL query.
+5. Added `SecurityAndWorkflowTest` (security headers, unverified user blocks, XSS escaping, full end-to-end lifecycle); verified with `composer test` (Pint, PHPStan level 7, 108 PHPUnit tests / 575 assertions) and `npm run build`.
 
 **Files/DB changes:** Laravel skeleton; migration adding `role`, `is_active` to `users`; seeder; layout/sidebar Blade; `app/Livewire/Dashboard/Dashboard.php` + view; `.env.example`.

@@ -38,4 +38,5 @@ yarn-error.log
 /boost.json
 /opencode.json
 /opencode.jsonc
-/public/uploads
+/public/uploads/*
+!/public/uploads/.htaccess

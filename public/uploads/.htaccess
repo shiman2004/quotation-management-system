@@ -1,0 +1,12 @@
+# Prevent execution of PHP or other scripts inside the public uploads directory.
+Options -Indexes
+
+<FilesMatch "\.(php|phtml|php\d|phar|pl|py|jsp|asp|sh|cgi)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
