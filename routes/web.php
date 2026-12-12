@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\QuotationPdfController;
 use App\Livewire\Customers\Form as CustomerForm;
 use App\Livewire\Customers\Index as CustomerIndex;
 use App\Livewire\Dashboard\Dashboard;
@@ -26,6 +27,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::livewire('quotations/create', QuotationBuilder::class)->name('quotations.create');
     Route::livewire('quotations/{quotation}', QuotationShow::class)->name('quotations.show');
     Route::livewire('quotations/{quotation}/edit', QuotationBuilder::class)->name('quotations.edit');
+    Route::get('quotations/{quotation}/pdf/preview', [QuotationPdfController::class, 'preview'])->name('quotations.pdf.preview');
+    Route::get('quotations/{quotation}/pdf/download', [QuotationPdfController::class, 'download'])->name('quotations.pdf.download');
 });
 
 require __DIR__.'/settings.php';

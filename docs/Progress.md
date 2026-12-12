@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-12-12 — Phase 6_
+_Last updated: 2026-12-12 — Phase 7_
 
 ## Completed
 
@@ -85,6 +85,16 @@ _Last updated: 2026-12-12 — Phase 6_
   - `composer test`: Pint passed, PHPStan level 7 passed (0 errors), PHPUnit passed (94 tests, 465 assertions).
   - `npm run build`: succeeded cleanly.
 
+### Phase 7 — Quotation PDF Generation
+- Merged `feature/phase-6-discounts-tax` into `main`; implemented Phase 7 on branch `feature/phase-7-pdf`.
+- Installed `barryvdh/laravel-dompdf` v3.1.2 (`dompdf/dompdf` v3.1.6).
+- Built `App\Services\PdfService` (renders from saved `Quotation` records only, A4 portrait, `isRemoteEnabled=false`, embeds validated local logo as base64 data URI for cross-OS/cPanel reliability).
+- Created corporate A4 PDF Blade template (`resources/views/pdf/quotation.blade.php`) with company header & logo, quotation meta, snapshotted customer block, itemized table (with conditional Discount column), financial summary, notes/terms, and signature block.
+- Added `QuotationPdfController` (`preview` / `download`), registered `/quotations/{quotation}/pdf/preview` and `/quotations/{quotation}/pdf/download`, and added Preview PDF, Download PDF, and Print buttons on `Quotations\Show`.
+- Verified:
+  - `composer test`: Pint passed, PHPStan level 7 passed (0 errors), PHPUnit passed (98 tests, 488 assertions).
+  - `npm run build`: succeeded cleanly.
+
 ## Environment (local, Windows)
 | Tool | Found | Notes |
 |------|-------|-------|
@@ -96,7 +106,7 @@ _Last updated: 2026-12-12 — Phase 6_
 | Git | 2.52.0 | Remote `origin` set to `https://github.com/shiman2004/quotation-management-system.git`. |
 
 ## Pending
-- Owner approval to start Phase 7 (Quotation PDF Generation).
+- Owner approval to start Phase 8 (Quotation History & Status Management).
 - Owner decisions listed in `Business-Rules.md` (`[PENDING]` items).
 
 ## Known Issues / Risks

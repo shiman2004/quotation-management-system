@@ -11,7 +11,7 @@ Each phase requires explicit approval before starting. Each ends with tests + bu
 | 4 | Product catalogue | ✅ Complete |
 | 5 | Quotation builder (customer, items, snapshots, custom items, numbering, save) | ✅ Complete |
 | 6 | Discounts & tax calculations | ✅ Complete |
-| 7 | Quotation PDF generation | ⏳ |
+| 7 | Quotation PDF generation | ✅ Complete |
 | 8 | Quotation history & status management | ⏳ |
 | 9 | Testing, security & optimisation | ⏳ |
 | 10 | cPanel deployment & documentation | ⏳ |
@@ -61,5 +61,12 @@ Each phase requires explicit approval before starting. Each ends with tests + bu
 3. Added mutually exclusive Discount controls (`No Discount`, `Individual Product Discount`, `Overall Quotation Discount`, each supporting percentage or fixed amount) and per-quotation Tax controls (respecting `allow_tax_override`) to `Quotations\Builder` with automatic clearing of inactive discount fields and live `bcmath` preview.
 4. Updated `Quotations\Show` to display per-line discount column (in line mode), discount summary labels, and taxable amount breakdown.
 5. Expanded unit tests (`QuotationCalculationServiceTest`) and added `DiscountsAndTaxTest`; verified with `composer test` (Pint, PHPStan level 7, 94 PHPUnit tests / 465 assertions) and `npm run build`.
+
+## Phase 7 — Completed
+1. Merged `feature/phase-6-discounts-tax` into `main`, branched `feature/phase-7-pdf`, and installed `barryvdh/laravel-dompdf` v3.1.2 (DomPDF 3.1.6).
+2. Implemented `App\Services\PdfService` rendering saved quotations to A4 portrait PDF with `isRemoteEnabled=false` and local company logo embedded as base64 data URI from the `uploads` disk.
+3. Built corporate A4 template `resources/views/pdf/quotation.blade.php` with company block + logo, quotation meta, snapshotted customer block, multi-page-safe item table (with conditional line Discount column), financial summary, notes/terms, and signature area.
+4. Added `QuotationPdfController` (`preview` inline stream and `download` attachment), registered `/quotations/{quotation}/pdf/preview` and `/quotations/{quotation}/pdf/download`, and added **Preview PDF**, **Download PDF**, and **Print** actions to `Quotations\Show`.
+5. Verified with `composer test` (Pint, PHPStan level 7, 98 PHPUnit tests / 488 assertions) and `npm run build`.
 
 **Files/DB changes:** Laravel skeleton; migration adding `role`, `is_active` to `users`; seeder; layout/sidebar Blade; `app/Livewire/Dashboard/Dashboard.php` + view; `.env.example`.

@@ -15,9 +15,36 @@
             </flux:text>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2 print:hidden">
             <flux:button variant="outline" icon="arrow-left" :href="route('dashboard')" wire:navigate>
                 {{ __('Dashboard') }}
+            </flux:button>
+
+            <flux:button
+                variant="outline"
+                icon="eye"
+                :href="route('quotations.pdf.preview', $quotation)"
+                target="_blank"
+                rel="noopener"
+            >
+                {{ __('Preview PDF') }}
+            </flux:button>
+
+            <flux:button
+                variant="outline"
+                icon="arrow-down-tray"
+                :href="route('quotations.pdf.download', $quotation)"
+            >
+                {{ __('Download PDF') }}
+            </flux:button>
+
+            <flux:button
+                type="button"
+                variant="outline"
+                icon="printer"
+                onclick="window.print()"
+            >
+                {{ __('Print') }}
             </flux:button>
 
             @if ($quotation->isEditable())
