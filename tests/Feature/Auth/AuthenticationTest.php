@@ -15,7 +15,67 @@ class AuthenticationTest extends TestCase
     {
         $response = $this->get(route('login'));
 
-        $response->assertOk();
+        $response
+            ->assertOk()
+            ->assertDontSee('Sign up');
+    }
+
+    public function test_registration_is_disabled(): void
+    {
+        $this->get('/register')->assertNotFound();
+        $this->post('/register', [
+            'name' => 'Test User',
+            'email' => 'new@example.com',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+        ])->assertNotFound();
+    }
+
+    public function test_inactive_users_cannot_authenticate(): void
+    {
+        $user = User::factory()->inactive()->create();
+
+        $response = $this->post(route('login.store'), [
+            'email' => $user->email,
+            'password' => 'password',
+        ]);
+
+        $response->assertSessionHasErrors([
+            'email' => 'This account has been deactivated. Please contact an administrator.',
+        ]);
+
+        $this->assertGuest();
+    }
+
+    public function test_inactive_users_with_wrong_password_get_generic_error(): void
+    {
+        $user = User::factory()->inactive()->create();
+
+        $response = $this->post(route('login.store'), [
+            'email' => $user->email,
+            'password' => 'wrong-password',
+        ]);
+
+        $response->assertSessionHasErrors('email');
+        $this->assertNotSame(
+            'This account has been deactivated. Please contact an administrator.',
+            session('errors')->first('email'),
+        );
+
+        $this->assertGuest();
+    }
+
+    public function test_deactivated_user_with_active_session_is_logged_out(): void
+    {
+        $user = User::factory()->inactive()->create();
+
+        $response = $this->actingAs($user)->get(route('dashboard'));
+
+        $response
+            ->assertRedirect(route('login'))
+            ->assertSessionHasErrors('email');
+
+        $this->assertGuest();
     }
 
     public function test_users_can_authenticate_using_the_login_screen(): void

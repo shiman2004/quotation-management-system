@@ -161,7 +161,7 @@ return [
     */
 
     'features' => [
-        Features::registration(),
+        // Features::registration(), // Disabled: internal tool, users are created by an administrator.
         Features::resetPasswords(),
         Features::emailVerification(),
         Features::twoFactorAuthentication([
