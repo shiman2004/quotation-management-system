@@ -38,7 +38,7 @@ class CompanySettings extends Component
 
     public string $currency_code = 'LKR';
 
-    public string $quotation_prefix = 'QT-';
+    public string $quotation_prefix = '';
 
     #[Locked]
     public int $next_quotation_number = 1;
@@ -93,7 +93,7 @@ class CompanySettings extends Component
             'website' => ['nullable', 'url', 'max:255'],
             'tax_registration_no' => ['nullable', 'string', 'max:100'],
             'currency_code' => ['required', 'string', 'size:3', 'alpha'],
-            'quotation_prefix' => ['required', 'string', 'max:10', 'regex:/^[A-Za-z0-9\-_\/]+$/'],
+            'quotation_prefix' => ['nullable', 'string', 'max:10', 'regex:/^[A-Za-z0-9\-_\/]+$/'],
             'default_validity_days' => ['required', 'integer', 'min:1', 'max:365'],
             'default_terms' => ['nullable', 'string', 'max:5000'],
             'tax_enabled' => ['boolean'],
@@ -196,9 +196,7 @@ class CompanySettings extends Component
     #[Computed]
     public function nextNumberPreview(): string
     {
-        $prefix = trim($this->quotation_prefix) !== '' ? trim($this->quotation_prefix) : 'QT-';
-
-        return $prefix.str_pad((string) $this->next_quotation_number, 5, '0', STR_PAD_LEFT);
+        return CompanySetting::current()->nextQuotationNumberPreview(trim($this->quotation_prefix));
     }
 
     public function render(): View

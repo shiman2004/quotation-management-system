@@ -137,7 +137,8 @@ class QuotationHistoryAndStatusTest extends TestCase
 
         // Next generated number must continue sequence and never reuse deleted number
         $nextNumber = $numberService->nextNumber();
-        $this->assertSame('QT-00001', $firstNumber);
-        $this->assertSame('QT-00002', $nextNumber);
+        $yearPrefix = now()->format('y');
+        $this->assertSame($yearPrefix.'001', $firstNumber);
+        $this->assertSame($yearPrefix.'002', $nextNumber);
     }
 }

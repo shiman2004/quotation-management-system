@@ -146,12 +146,11 @@
 
                     <flux:input
                         wire:model.live="quotation_prefix"
-                        :label="__('Quotation prefix')"
+                        :label="__('Quotation prefix (optional)')"
                         type="text"
                         maxlength="10"
-                        required
-                        placeholder="QT-"
-                        :description="__('Next number: :preview', ['preview' => $this->nextNumberPreview])"
+                        placeholder="{{ __('Optional (e.g. QT-)') }}"
+                        :description="__('Next number: :preview (resets each year)', ['preview' => $this->nextNumberPreview])"
                     />
 
                     <flux:input

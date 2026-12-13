@@ -55,6 +55,7 @@ class CompanySettingsTest extends TestCase
         $admin = User::factory()->admin()->create();
 
         $settings = CompanySetting::current();
+        $settings->quotation_number_year = (int) now()->format('Y');
         $settings->next_quotation_number = 42;
         $settings->save();
 
@@ -89,7 +90,7 @@ class CompanySettingsTest extends TestCase
         $this->assertSame('USD', $settings->currency_code);
         $this->assertSame('INV-', $settings->quotation_prefix);
         $this->assertSame(42, $settings->next_quotation_number);
-        $this->assertSame('INV-00042', $settings->nextQuotationNumberPreview());
+        $this->assertSame('INV-'.now()->format('y').'042', $settings->nextQuotationNumberPreview());
         $this->assertSame(45, $settings->default_validity_days);
         $this->assertSame('50% advance on confirmation.', $settings->default_terms);
         $this->assertTrue($settings->tax_enabled);

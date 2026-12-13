@@ -20,6 +20,7 @@ use Illuminate\Support\Facades\Storage;
  * @property string $currency_code
  * @property string $quotation_prefix
  * @property int $next_quotation_number
+ * @property int|null $quotation_number_year
  * @property int $default_validity_days
  * @property string|null $default_terms
  * @property bool $tax_enabled
@@ -55,6 +56,7 @@ class CompanySetting extends Model
     {
         return [
             'next_quotation_number' => 'integer',
+            'quotation_number_year' => 'integer',
             'default_validity_days' => 'integer',
             'tax_enabled' => 'boolean',
             'default_tax_rate' => 'decimal:2',
@@ -76,7 +78,7 @@ class CompanySetting extends Model
         return self::query()->create([
             'company_name' => (string) config('app.name', 'My Company'),
             'currency_code' => 'LKR',
-            'quotation_prefix' => 'QT-',
+            'quotation_prefix' => '',
             'default_validity_days' => 30,
             'tax_enabled' => false,
             'tax_name' => 'VAT',
@@ -137,12 +139,17 @@ class CompanySetting extends Model
     }
 
     /**
-     * Preview of the next quotation number to be issued.
+     * Preview of the next quotation number to be issued (e.g. 26001 in 2026, 27001 in 2027).
      */
     public function nextQuotationNumberPreview(?string $prefix = null): string
     {
+        $currentYear = (int) now()->format('Y');
+        $yearTwoDigit = now()->format('y');
+        $sequence = $this->quotation_number_year === $currentYear
+            ? $this->next_quotation_number
+            : 1;
         $effectivePrefix = $prefix ?? $this->quotation_prefix;
 
-        return $effectivePrefix.str_pad((string) $this->next_quotation_number, 5, '0', STR_PAD_LEFT);
+        return $effectivePrefix.$yearTwoDigit.str_pad((string) $sequence, 3, '0', STR_PAD_LEFT);
     }
 }

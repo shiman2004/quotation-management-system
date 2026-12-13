@@ -69,9 +69,10 @@ class QuotationBuilderTest extends TestCase
             ->call('save')
             ->assertHasNoErrors();
 
+        $expectedNumber = now()->format('y').'001';
         $quotation = Quotation::with('items')->firstOrFail();
 
-        $this->assertSame('QT-00001', $quotation->quotation_number);
+        $this->assertSame($expectedNumber, $quotation->quotation_number);
         $this->assertSame(QuotationStatus::Draft, $quotation->status);
         $this->assertSame($staff->id, $quotation->created_by);
         $this->assertSame('Ruwan Silva', $quotation->customer_name);
@@ -103,7 +104,7 @@ class QuotationBuilderTest extends TestCase
 
         $this->get(route('quotations.show', $quotation))
             ->assertOk()
-            ->assertSee('QT-00001')
+            ->assertSee($expectedNumber)
             ->assertSee('Ruwan Silva')
             ->assertSee('Network Switch')
             ->assertSee('On-site Installation')
@@ -176,7 +177,7 @@ class QuotationBuilderTest extends TestCase
             ->assertHasNoErrors();
 
         $quotation->refresh()->load('items');
-        $this->assertSame('QT-00001', $quotation->quotation_number);
+        $this->assertSame(now()->format('y').'001', $quotation->quotation_number);
         $this->assertSame('3000.00', $quotation->grand_total);
         $this->assertSame('Revised Item', $quotation->items[0]->product_name);
     }

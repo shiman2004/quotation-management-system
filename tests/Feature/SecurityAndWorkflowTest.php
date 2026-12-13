@@ -187,8 +187,9 @@ class SecurityAndWorkflowTest extends TestCase
             ->assertHasNoErrors();
 
         // Subtotal = 220,000; Line discount = 20,000; Taxable = 200,000; VAT 15% = 30,000; Grand = 230,000
+        $expectedNumber = 'LIQ-'.now()->format('y').'001';
         $quotation = Quotation::with('items')->firstOrFail();
-        $this->assertSame('LIQ-00001', $quotation->quotation_number);
+        $this->assertSame($expectedNumber, $quotation->quotation_number);
         $this->assertSame('220000.00', $quotation->subtotal);
         $this->assertSame('20000.00', $quotation->discount_total);
         $this->assertSame('200000.00', $quotation->taxable_amount);
@@ -220,7 +221,7 @@ class SecurityAndWorkflowTest extends TestCase
         // 7. Verify Dashboard reflects the accepted quotation
         $this->get(route('dashboard'))
             ->assertOk()
-            ->assertSee('LIQ-00001')
+            ->assertSee($expectedNumber)
             ->assertSee('230,000.00');
     }
 }
