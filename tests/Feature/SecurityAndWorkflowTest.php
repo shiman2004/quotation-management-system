@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Enums\QuotationStatus;
+use App\Http\Middleware\AddSecurityHeaders;
 use App\Livewire\Customers\Form as CustomerForm;
 use App\Livewire\Products\Form as ProductForm;
 use App\Livewire\Products\Index as ProductIndex;
@@ -15,6 +16,8 @@ use App\Models\Product;
 use App\Models\Quotation;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -29,7 +32,9 @@ class SecurityAndWorkflowTest extends TestCase
             ->assertHeader('X-Frame-Options', 'SAMEORIGIN')
             ->assertHeader('X-Content-Type-Options', 'nosniff')
             ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
-            ->assertHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+            ->assertHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()')
+            ->assertHeader('Content-Security-Policy', "base-uri 'self'; form-action 'self'; frame-ancestors 'self'; object-src 'none'")
+            ->assertHeaderMissing('Strict-Transport-Security');
 
         $user = User::factory()->create();
 
@@ -37,7 +42,37 @@ class SecurityAndWorkflowTest extends TestCase
             ->get(route('dashboard'))
             ->assertOk()
             ->assertHeader('X-Frame-Options', 'SAMEORIGIN')
-            ->assertHeader('X-Content-Type-Options', 'nosniff');
+            ->assertHeader('X-Content-Type-Options', 'nosniff')
+            ->assertHeaderMissing('Strict-Transport-Security');
+    }
+
+    public function test_hsts_header_is_only_sent_in_production_over_https(): void
+    {
+        $middleware = new AddSecurityHeaders;
+        $next = fn (Request $request): Response => new Response('ok');
+
+        // Non-production + HTTPS -> no HSTS
+        $nonProdHttps = $middleware->handle(Request::create('https://quotes.example.com/login', 'GET'), $next);
+        $this->assertFalse($nonProdHttps->headers->has('Strict-Transport-Security'));
+
+        $originalEnv = $this->app['env'];
+
+        try {
+            $this->app['env'] = 'production';
+
+            // Production + HTTP -> no HSTS
+            $prodHttp = $middleware->handle(Request::create('http://quotes.example.com/login', 'GET'), $next);
+            $this->assertFalse($prodHttp->headers->has('Strict-Transport-Security'));
+
+            // Production + HTTPS -> HSTS enabled
+            $prodHttps = $middleware->handle(Request::create('https://quotes.example.com/login', 'GET'), $next);
+            $this->assertSame(
+                'max-age=31536000; includeSubDomains',
+                $prodHttps->headers->get('Strict-Transport-Security'),
+            );
+        } finally {
+            $this->app['env'] = $originalEnv;
+        }
     }
 
     public function test_unverified_users_cannot_access_protected_modules(): void

@@ -17,6 +17,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 use InvalidArgumentException;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 class Builder extends Component
@@ -53,6 +54,7 @@ class Builder extends Component
 
     public string $overallDiscountValue = '0.00';
 
+    #[Locked]
     public bool $allowTaxOverride = true;
 
     public bool $taxEnabled = false;
@@ -270,7 +272,7 @@ class Builder extends Component
     public function save(SaveQuotation $saveQuotation): void
     {
         $rules = [
-            'customer_id' => ['required', 'integer', 'exists:customers,id'],
+            'customer_id' => ['required', 'integer', Rule::exists('customers', 'id')->whereNull('deleted_at')],
             'quotation_date' => ['required', 'date'],
             'valid_until' => ['required', 'date', 'after_or_equal:quotation_date'],
             'discountMode' => ['required', Rule::enum(DiscountMode::class)],

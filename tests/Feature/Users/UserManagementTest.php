@@ -6,6 +6,7 @@ use App\Enums\UserRole;
 use App\Livewire\Users\Index;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -114,5 +115,42 @@ class UserManagementTest extends TestCase
             ->set('password_confirmation', 'Mismatch#123')
             ->call('createStaff')
             ->assertHasErrors(['email', 'password']);
+    }
+
+    public function test_deactivating_staff_immediately_deletes_their_database_sessions(): void
+    {
+        config(['session.driver' => 'database', 'session.table' => 'sessions']);
+
+        $admin = User::factory()->admin()->create();
+        $staff = User::factory()->create(['is_active' => true]);
+
+        DB::table('sessions')->insert([
+            [
+                'id' => 'staff-session-1',
+                'user_id' => $staff->id,
+                'ip_address' => '127.0.0.1',
+                'user_agent' => 'PHPUnit',
+                'payload' => 'a:0:{}',
+                'last_activity' => time(),
+            ],
+            [
+                'id' => 'admin-session-1',
+                'user_id' => $admin->id,
+                'ip_address' => '127.0.0.1',
+                'user_agent' => 'PHPUnit',
+                'payload' => 'a:0:{}',
+                'last_activity' => time(),
+            ],
+        ]);
+
+        $this->actingAs($admin);
+
+        Livewire::test(Index::class)
+            ->call('toggleActive', $staff->id)
+            ->assertHasNoErrors();
+
+        $this->assertFalse($staff->refresh()->is_active);
+        $this->assertDatabaseMissing('sessions', ['id' => 'staff-session-1']);
+        $this->assertDatabaseHas('sessions', ['id' => 'admin-session-1']);
     }
 }

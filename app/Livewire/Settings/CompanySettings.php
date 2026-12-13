@@ -7,6 +7,7 @@ use Flux\Flux;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
@@ -22,6 +23,7 @@ class CompanySettings extends Component
 
     public ?TemporaryUploadedFile $logo = null;
 
+    #[Locked]
     public ?string $existing_logo_path = null;
 
     public string $address = '';
@@ -38,6 +40,7 @@ class CompanySettings extends Component
 
     public string $quotation_prefix = 'QT-';
 
+    #[Locked]
     public int $next_quotation_number = 1;
 
     public int|string $default_validity_days = 30;

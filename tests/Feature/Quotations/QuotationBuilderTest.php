@@ -10,6 +10,7 @@ use App\Models\Product;
 use App\Models\Quotation;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -213,5 +214,41 @@ class QuotationBuilderTest extends TestCase
             ->assertOk()
             ->assertSee('QT-00010')
             ->assertSee('QT-00011');
+    }
+
+    public function test_allow_tax_override_property_is_locked_against_client_mutation(): void
+    {
+        $staff = User::factory()->create();
+        $settings = CompanySetting::current();
+        $settings->allow_tax_override = false;
+        $settings->save();
+
+        $this->actingAs($staff);
+
+        $this->expectException(CannotUpdateLockedPropertyException::class);
+
+        Livewire::test(Builder::class)
+            ->set('allowTaxOverride', true);
+    }
+
+    public function test_builder_rejects_soft_deleted_customer_at_validation_layer(): void
+    {
+        $staff = User::factory()->create();
+        $customer = Customer::factory()->create();
+        $customer->delete();
+
+        $this->actingAs($staff);
+
+        Livewire::test(Builder::class)
+            ->set('customer_id', $customer->id)
+            ->call('addCustomItem')
+            ->set('items.0.product_name', 'Service')
+            ->set('items.0.unit', 'Hour')
+            ->set('items.0.quantity', '1')
+            ->set('items.0.unit_price', '500.00')
+            ->call('save')
+            ->assertHasErrors(['customer_id']);
+
+        $this->assertSame(0, Quotation::query()->count());
     }
 }

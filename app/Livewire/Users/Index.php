@@ -7,6 +7,7 @@ use App\Models\User;
 use Flux\Flux;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Livewire\Attributes\Title;
@@ -86,6 +87,16 @@ class Index extends Component
 
         $user->is_active = ! $user->is_active;
         $user->save();
+
+        if (! $user->is_active && config('session.driver') === 'database') {
+            $connection = config('session.connection');
+            $table = config('session.table', 'sessions');
+
+            DB::connection(is_string($connection) ? $connection : null)
+                ->table(is_string($table) ? $table : 'sessions')
+                ->where('user_id', $user->id)
+                ->delete();
+        }
 
         Flux::toast(
             variant: 'success',

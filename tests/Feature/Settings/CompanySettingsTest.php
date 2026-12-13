@@ -9,6 +9,7 @@ use Database\Seeders\CompanySettingSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -236,5 +237,27 @@ class CompanySettingsTest extends TestCase
             ->assertOk()
             ->assertSee('CRAS')
             ->assertSee($settings->logoUrl(), false);
+    }
+
+    public function test_locked_company_settings_properties_cannot_be_mutated_from_client(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $this->actingAs($admin);
+
+        try {
+            Livewire::test(CompanySettings::class)
+                ->set('existing_logo_path', 'logos/tampered.png');
+            $this->fail('Expected CannotUpdateLockedPropertyException for existing_logo_path.');
+        } catch (CannotUpdateLockedPropertyException) {
+            $this->addToAssertionCount(1);
+        }
+
+        try {
+            Livewire::test(CompanySettings::class)
+                ->set('next_quotation_number', 999);
+            $this->fail('Expected CannotUpdateLockedPropertyException for next_quotation_number.');
+        } catch (CannotUpdateLockedPropertyException) {
+            $this->addToAssertionCount(1);
+        }
     }
 }
