@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Validation\ValidationException;
 
 /**
  * @property int $id
@@ -131,6 +132,30 @@ class Quotation extends Model
     public function isEditable(): bool
     {
         return $this->status->isEditable();
+    }
+
+    /**
+     * Validate and apply a manual status transition.
+     *
+     * @throws ValidationException
+     */
+    public function transitionStatus(string $nextStatusValue): QuotationStatus
+    {
+        $nextStatus = QuotationStatus::tryFrom($nextStatusValue);
+
+        if (! $nextStatus instanceof QuotationStatus || ! $this->status->canTransitionTo($nextStatus)) {
+            throw ValidationException::withMessages([
+                'status' => __('Cannot change quotation status from :from to :to.', [
+                    'from' => $this->status->label(),
+                    'to' => $nextStatus instanceof QuotationStatus ? $nextStatus->label() : $nextStatusValue,
+                ]),
+            ]);
+        }
+
+        $this->status = $nextStatus;
+        $this->save();
+
+        return $nextStatus;
     }
 
     /**

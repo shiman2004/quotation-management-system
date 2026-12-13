@@ -8,11 +8,9 @@
             <div class="flex w-full max-w-sm flex-col gap-2">
                 <a href="{{ route('home') }}" class="flex flex-col items-center gap-2 font-medium" wire:navigate>
                     @php
-                        $company = \Illuminate\Support\Facades\Schema::hasTable('company_settings')
-                            ? \App\Models\CompanySetting::query()->first()
-                            : null;
-                        $brandName = filled($company?->company_name) ? $company->company_name : config('app.name', 'Laravel');
-                        $logoUrl = $company?->logoUrl();
+                        $branding = \App\Models\CompanySetting::branding();
+                        $brandName = $branding['name'];
+                        $logoUrl = $branding['logo_url'];
                     @endphp
                     @if($logoUrl)
                         <img src="{{ $logoUrl }}" alt="{{ $brandName }}" class="mb-1 max-h-14 max-w-44 object-contain" />

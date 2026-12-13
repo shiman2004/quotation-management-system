@@ -6,7 +6,6 @@ use App\Enums\QuotationStatus;
 use App\Models\Quotation;
 use Flux\Flux;
 use Illuminate\Contracts\View\View;
-use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -63,19 +62,7 @@ class Index extends Component
         $quotation = Quotation::query()->findOrFail($quotationId);
         $this->authorize('updateStatus', $quotation);
 
-        $nextStatus = QuotationStatus::tryFrom($nextStatusValue);
-
-        if (! $nextStatus instanceof QuotationStatus || ! $quotation->status->canTransitionTo($nextStatus)) {
-            throw ValidationException::withMessages([
-                'status' => __('Cannot change quotation status from :from to :to.', [
-                    'from' => $quotation->status->label(),
-                    'to' => $nextStatus instanceof QuotationStatus ? $nextStatus->label() : $nextStatusValue,
-                ]),
-            ]);
-        }
-
-        $quotation->status = $nextStatus;
-        $quotation->save();
+        $nextStatus = $quotation->transitionStatus($nextStatusValue);
 
         Flux::toast(
             variant: 'success',

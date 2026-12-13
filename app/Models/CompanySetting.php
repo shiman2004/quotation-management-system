@@ -5,6 +5,7 @@ namespace App\Models;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Storage;
 
 /**
@@ -82,6 +83,31 @@ class CompanySetting extends Model
             'default_tax_rate' => '0.00',
             'allow_tax_override' => true,
         ])->refresh();
+    }
+
+    /**
+     * Resolve display name and logo URL for layouts without querying INFORMATION_SCHEMA.
+     *
+     * @return array{name: string, logo_url: string|null}
+     */
+    public static function branding(): array
+    {
+        try {
+            $company = self::query()
+                ->select(['company_name', 'logo_path'])
+                ->first();
+        } catch (QueryException) {
+            $company = null;
+        }
+
+        $name = filled($company?->company_name)
+            ? (string) $company->company_name
+            : (string) config('app.name', 'Laravel');
+
+        return [
+            'name' => $name,
+            'logo_url' => $company?->logoUrl(),
+        ];
     }
 
     /**

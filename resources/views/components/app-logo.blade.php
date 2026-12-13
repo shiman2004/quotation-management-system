@@ -3,11 +3,9 @@
 ])
 
 @php
-    $company = \Illuminate\Support\Facades\Schema::hasTable('company_settings')
-        ? \App\Models\CompanySetting::query()->first()
-        : null;
-    $brandName = filled($company?->company_name) ? $company->company_name : config('app.name', 'Laravel');
-    $logoUrl = $company?->logoUrl();
+    $branding = \App\Models\CompanySetting::branding();
+    $brandName = $branding['name'];
+    $logoUrl = $branding['logo_url'];
 @endphp
 
 @if($sidebar)

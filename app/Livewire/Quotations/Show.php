@@ -2,11 +2,9 @@
 
 namespace App\Livewire\Quotations;
 
-use App\Enums\QuotationStatus;
 use App\Models\Quotation;
 use Flux\Flux;
 use Illuminate\Contracts\View\View;
-use Illuminate\Validation\ValidationException;
 use Livewire\Component;
 
 class Show extends Component
@@ -23,19 +21,7 @@ class Show extends Component
     {
         $this->authorize('updateStatus', $this->quotation);
 
-        $nextStatus = QuotationStatus::tryFrom($nextStatusValue);
-
-        if (! $nextStatus instanceof QuotationStatus || ! $this->quotation->status->canTransitionTo($nextStatus)) {
-            throw ValidationException::withMessages([
-                'status' => __('Cannot change quotation status from :from to :to.', [
-                    'from' => $this->quotation->status->label(),
-                    'to' => $nextStatus instanceof QuotationStatus ? $nextStatus->label() : $nextStatusValue,
-                ]),
-            ]);
-        }
-
-        $this->quotation->status = $nextStatus;
-        $this->quotation->save();
+        $nextStatus = $this->quotation->transitionStatus($nextStatusValue);
 
         Flux::toast(
             variant: 'success',
