@@ -5,7 +5,7 @@
     <title>{{ $quotation->quotation_number }} — {{ $company->company_name }}</title>
     <style>
         @page {
-            margin: 18mm 16mm 18mm 16mm;
+            margin: 16mm 16mm 44mm 16mm;
         }
 
         body {
@@ -31,15 +31,17 @@
         }
 
         .company-logo {
-            max-height: 85px;
-            max-width: 240px;
+            height: 100px;
+            width: auto;
+            max-width: 260px;
             margin-bottom: 8px;
         }
 
         .company-name {
-            font-size: 15pt;
+            font-size: 13pt;
             font-weight: bold;
             color: #1e3a5f;
+            white-space: nowrap;
             margin: 0 0 4px 0;
         }
 
@@ -228,27 +230,27 @@
             margin: 2px 0 0 0;
         }
 
-        .signature-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 32px;
-            page-break-inside: avoid;
+        .pdf-bottom {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: -32mm;
         }
 
-        .signature-table td {
-            width: 46%;
-            vertical-align: bottom;
+        .signature-block {
+            width: 240px;
         }
 
         .signature-line {
             border-top: 1px solid #64748b;
             padding-top: 6px;
             font-size: 8.5pt;
+            line-height: 1.45;
             color: #475569;
         }
 
         .footer-note {
-            margin-top: 22px;
+            margin-top: 14px;
             padding-top: 8px;
             border-top: 1px solid #e2e8f0;
             text-align: center;
@@ -261,7 +263,7 @@
     {{-- Header: Company Block + Quotation Meta --}}
     <table class="header-table">
         <tr>
-            <td style="width: 58%;">
+            <td style="width: 66%;">
                 @if ($logoDataUri)
                     <img src="{{ $logoDataUri }}" alt="{{ $company->company_name }}" class="company-logo"><br>
                 @endif
@@ -285,7 +287,7 @@
                     @endif
                 </div>
             </td>
-            <td style="width: 42%;">
+            <td style="width: 34%;">
                 <div class="doc-title">QUOTATION</div>
                 <table class="meta-table">
                     <tr>
@@ -440,27 +442,19 @@
         </tr>
     </table>
 
-    {{-- Signature Area --}}
-    <table class="signature-table">
-        <tr>
-            <td>
-                <div class="signature-line">
-                    <strong>Authorized Signature</strong><br>
-                    {{ $company->company_name }}
-                </div>
-            </td>
-            <td style="width: 8%;"></td>
-            <td>
-                <div class="signature-line">
-                    <strong>Customer Acceptance</strong><br>
-                    Signature, Name &amp; Date
-                </div>
-            </td>
-        </tr>
-    </table>
+    {{-- Fixed Bottom: Authorized Signature & Footer --}}
+    <div class="pdf-bottom">
+        <div class="signature-block">
+            <div class="signature-line">
+                <strong>Authorized Signature</strong><br>
+                {{ $quotation->creator->name }}<br>
+                {{ $company->company_name }}
+            </div>
+        </div>
 
-    <div class="footer-note">
-        {{ $company->company_name }} &middot; Quotation {{ $quotation->quotation_number }} &middot; Valid until {{ $quotation->valid_until->format('d M Y') }}
+        <div class="footer-note">
+            {{ $company->company_name }} &middot; Quotation {{ $quotation->quotation_number }} &middot; Valid until {{ $quotation->valid_until->format('d M Y') }}
+        </div>
     </div>
 </body>
 </html>

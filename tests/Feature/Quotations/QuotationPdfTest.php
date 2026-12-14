@@ -127,4 +127,28 @@ class QuotationPdfTest extends TestCase
             ->assertSee(route('quotations.pdf.preview', $quotation), false)
             ->assertSee(route('quotations.pdf.download', $quotation), false);
     }
+
+    public function test_pdf_template_includes_staff_name_and_omits_customer_acceptance(): void
+    {
+        $staff = User::factory()->create(['name' => 'Amara Staff']);
+        $company = CompanySetting::current();
+        $company->company_name = 'College of Royal Aesthetic of Sri Lanka';
+        $company->save();
+
+        $quotation = Quotation::factory()->create([
+            'created_by' => $staff->id,
+        ]);
+        QuotationItem::factory()->create(['quotation_id' => $quotation->id]);
+
+        $html = view('pdf.quotation', [
+            'quotation' => $quotation->load(['items', 'creator']),
+            'company' => $company,
+            'logoDataUri' => null,
+        ])->render();
+
+        $this->assertStringContainsString('Authorized Signature', $html);
+        $this->assertStringContainsString('Amara Staff', $html);
+        $this->assertStringContainsString('College of Royal Aesthetic of Sri Lanka', $html);
+        $this->assertStringNotContainsString('Customer Acceptance', $html);
+    }
 }
