@@ -12,7 +12,7 @@
     <flux:sidebar.brand :name="$brandName" {{ $attributes }}>
         @if($logoUrl)
             <x-slot name="logo" class="flex aspect-square size-8 items-center justify-center overflow-hidden rounded-md border border-slate-200 bg-white p-0.5 dark:border-zinc-700">
-                <img src="{{ $logoUrl }}" alt="{{ $brandName }}" class="size-full object-contain" />
+                <img src="{{ $logoUrl }}" alt="{{ $brandName }}" width="32" height="32" decoding="async" class="size-full object-contain" />
             </x-slot>
         @else
             <x-slot name="logo" class="flex aspect-square size-8 items-center justify-center rounded-md bg-accent-content text-accent-foreground">
@@ -24,7 +24,7 @@
     <flux:brand :name="$brandName" {{ $attributes }}>
         @if($logoUrl)
             <x-slot name="logo" class="flex aspect-square size-8 items-center justify-center overflow-hidden rounded-md border border-slate-200 bg-white p-0.5 dark:border-zinc-700">
-                <img src="{{ $logoUrl }}" alt="{{ $brandName }}" class="size-full object-contain" />
+                <img src="{{ $logoUrl }}" alt="{{ $brandName }}" width="32" height="32" decoding="async" class="size-full object-contain" />
             </x-slot>
         @else
             <x-slot name="logo" class="flex aspect-square size-8 items-center justify-center rounded-md bg-accent-content text-accent-foreground">

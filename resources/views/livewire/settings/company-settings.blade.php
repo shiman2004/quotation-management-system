@@ -145,7 +145,7 @@
                     />
 
                     <flux:input
-                        wire:model.live="quotation_prefix"
+                        wire:model.live.debounce.300ms="quotation_prefix"
                         :label="__('Quotation prefix (optional)')"
                         type="text"
                         maxlength="10"

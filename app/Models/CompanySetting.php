@@ -65,41 +65,68 @@ class CompanySetting extends Model
     }
 
     /**
-     * Return the single company settings row, creating sensible defaults if missing.
+     * Invalidate request-scoped settings cache whenever settings change.
      */
-    public static function current(): self
+    protected static function booted(): void
     {
-        $existing = self::query()->first();
+        $flush = static function (): void {
+            app()->forgetInstance('company_settings.current');
+        };
 
-        if ($existing instanceof self) {
-            return $existing;
-        }
-
-        return self::query()->create([
-            'company_name' => (string) config('app.name', 'My Company'),
-            'currency_code' => 'LKR',
-            'quotation_prefix' => '',
-            'default_validity_days' => 30,
-            'tax_enabled' => false,
-            'tax_name' => 'VAT',
-            'default_tax_rate' => '0.00',
-            'allow_tax_override' => true,
-        ])->refresh();
+        static::saved($flush);
+        static::deleted($flush);
     }
 
     /**
-     * Resolve display name and logo URL for layouts without querying INFORMATION_SCHEMA.
+     * Return the single company settings row (memoized per request), creating sensible defaults if missing.
+     */
+    public static function current(): self
+    {
+        if (app()->bound('company_settings.current')) {
+            /** @var self $cached */
+            $cached = app('company_settings.current');
+
+            return $cached;
+        }
+
+        $existing = self::query()->first();
+
+        $settings = $existing instanceof self
+            ? $existing
+            : self::query()->create([
+                'company_name' => (string) config('app.name', 'My Company'),
+                'currency_code' => 'LKR',
+                'quotation_prefix' => '',
+                'default_validity_days' => 30,
+                'tax_enabled' => false,
+                'tax_name' => 'VAT',
+                'default_tax_rate' => '0.00',
+                'allow_tax_override' => true,
+            ])->refresh();
+
+        app()->instance('company_settings.current', $settings);
+
+        return $settings;
+    }
+
+    /**
+     * Resolve display name and logo URL for layouts without extra queries when current() is already loaded.
      *
      * @return array{name: string, logo_url: string|null}
      */
     public static function branding(): array
     {
-        try {
-            $company = self::query()
-                ->select(['company_name', 'logo_path'])
-                ->first();
-        } catch (QueryException) {
-            $company = null;
+        if (app()->bound('company_settings.current')) {
+            /** @var self $company */
+            $company = app('company_settings.current');
+        } else {
+            try {
+                $company = self::query()
+                    ->select(['company_name', 'logo_path'])
+                    ->first();
+            } catch (QueryException) {
+                $company = null;
+            }
         }
 
         $name = filled($company?->company_name)

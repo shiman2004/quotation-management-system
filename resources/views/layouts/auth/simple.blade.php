@@ -13,7 +13,7 @@
                         $logoUrl = $branding['logo_url'];
                     @endphp
                     @if($logoUrl)
-                        <img src="{{ $logoUrl }}" alt="{{ $brandName }}" class="mb-1 max-h-14 max-w-44 object-contain" />
+                        <img src="{{ $logoUrl }}" alt="{{ $brandName }}" decoding="async" class="mb-1 max-h-14 max-w-44 object-contain" />
                     @else
                         <span class="flex h-9 w-9 mb-1 items-center justify-center rounded-md">
                             <x-app-logo-icon class="size-9 fill-current text-black dark:text-white" />

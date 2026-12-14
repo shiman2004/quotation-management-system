@@ -89,7 +89,19 @@ class Index extends Component
         $this->authorize('viewAny', Quotation::class);
 
         $query = Quotation::query()
-            ->with('creator')
+            ->select([
+                'id',
+                'quotation_number',
+                'customer_name',
+                'customer_company',
+                'quotation_date',
+                'valid_until',
+                'status',
+                'currency_code',
+                'grand_total',
+                'created_by',
+            ])
+            ->with('creator:id,name')
             ->search($this->search);
 
         $statusEnum = QuotationStatus::tryFrom($this->statusFilter);

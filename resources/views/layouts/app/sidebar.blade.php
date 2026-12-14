@@ -12,7 +12,7 @@
 
             <flux:sidebar.nav>
                 <flux:sidebar.group :heading="__('Overview')" class="grid">
-                    <flux:sidebar.item icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>
+                    <flux:sidebar.item icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate.hover>
                         {{ __('Dashboard') }}
                     </flux:sidebar.item>
                 </flux:sidebar.group>
@@ -22,7 +22,7 @@
                         icon="document-plus"
                         :href="route('quotations.create')"
                         :current="request()->routeIs('quotations.create')"
-                        wire:navigate
+                        wire:navigate.hover
                     >
                         {{ __('Create Quotation') }}
                     </flux:sidebar.item>
@@ -31,7 +31,7 @@
                         icon="document-text"
                         :href="route('quotations.index')"
                         :current="request()->routeIs('quotations.index', 'quotations.show', 'quotations.edit')"
-                        wire:navigate
+                        wire:navigate.hover
                     >
                         {{ __('All Quotations') }}
                     </flux:sidebar.item>
@@ -42,7 +42,7 @@
                         icon="users"
                         :href="route('customers.index')"
                         :current="request()->routeIs('customers.*')"
-                        wire:navigate
+                        wire:navigate.hover
                     >
                         {{ __('Customers') }}
                     </flux:sidebar.item>
@@ -51,7 +51,7 @@
                         icon="cube"
                         :href="route('products.index')"
                         :current="request()->routeIs('products.*')"
-                        wire:navigate
+                        wire:navigate.hover
                     >
                         {{ __('Product Catalogue') }}
                     </flux:sidebar.item>
@@ -63,7 +63,7 @@
                             icon="user-group"
                             :href="route('users.index')"
                             :current="request()->routeIs('users.*')"
-                            wire:navigate
+                            wire:navigate.hover
                         >
                             {{ __('Users') }}
                         </flux:sidebar.item>
@@ -74,7 +74,7 @@
                             icon="building-office-2"
                             :href="route('company.settings')"
                             :current="request()->routeIs('company.settings')"
-                            wire:navigate
+                            wire:navigate.hover
                         >
                             {{ __('Company Settings') }}
                         </flux:sidebar.item>
@@ -84,7 +84,7 @@
                         icon="cog"
                         :href="route('profile.edit')"
                         :current="request()->routeIs('profile.edit', 'security.edit', 'appearance.edit')"
-                        wire:navigate
+                        wire:navigate.hover
                     >
                         {{ __('Settings') }}
                     </flux:sidebar.item>

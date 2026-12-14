@@ -255,7 +255,7 @@
 
                                 <div class="md:col-span-2">
                                     <flux:input
-                                        wire:model.live.debounce.200ms="items.{{ $index }}.quantity"
+                                        wire:model.live.debounce.350ms="items.{{ $index }}.quantity"
                                         :label="__('Qty')"
                                         type="number"
                                         step="0.01"
@@ -266,7 +266,7 @@
 
                                 <div class="md:col-span-2">
                                     <flux:input
-                                        wire:model.live.debounce.200ms="items.{{ $index }}.unit_price"
+                                        wire:model.live.debounce.350ms="items.{{ $index }}.unit_price"
                                         :label="__('Unit price')"
                                         type="number"
                                         step="0.01"
@@ -297,7 +297,7 @@
 
                                     <div class="md:col-span-3">
                                         <flux:input
-                                            wire:model.live.debounce.200ms="items.{{ $index }}.discount_value"
+                                            wire:model.live.debounce.350ms="items.{{ $index }}.discount_value"
                                             :label="$item['discount_type'] === 'percent' ? __('Discount (%)') : __('Discount amount')"
                                             type="number"
                                             step="0.01"
@@ -367,7 +367,7 @@
                             </flux:select>
 
                             <flux:input
-                                wire:model.live.debounce.200ms="overallDiscountValue"
+                                wire:model.live.debounce.350ms="overallDiscountValue"
                                 :label="$overallDiscountType === 'percent' ? __('Discount (%)') : __('Discount amount (:currency)', ['currency' => $currencyCode])"
                                 type="number"
                                 step="0.01"
@@ -404,7 +404,7 @@
                         @if ($taxEnabled)
                             <div class="grid gap-4 sm:grid-cols-2">
                                 <flux:input
-                                    wire:model.live.debounce.200ms="taxName"
+                                    wire:model.blur="taxName"
                                     :label="__('Tax name')"
                                     type="text"
                                     maxlength="30"
@@ -413,7 +413,7 @@
                                 />
 
                                 <flux:input
-                                    wire:model.live.debounce.200ms="taxRate"
+                                    wire:model.live.debounce.350ms="taxRate"
                                     :label="__('Tax rate (%)')"
                                     type="number"
                                     step="0.01"

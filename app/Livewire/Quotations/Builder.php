@@ -57,6 +57,9 @@ class Builder extends Component
     #[Locked]
     public bool $allowTaxOverride = true;
 
+    #[Locked]
+    public string $nextNumberPreview = '';
+
     public bool $taxEnabled = false;
 
     public string $taxName = 'VAT';
@@ -130,6 +133,7 @@ class Builder extends Component
         $this->quotation_date = $today->toDateString();
         $this->valid_until = $today->addDays($this->defaultValidityDays)->toDateString();
         $this->currencyCode = $settings->currency_code;
+        $this->nextNumberPreview = $settings->nextQuotationNumberPreview();
         $this->taxEnabled = $settings->tax_enabled;
         $this->taxName = $settings->tax_name;
         $this->taxRate = $settings->default_tax_rate;
@@ -382,7 +386,6 @@ class Builder extends Component
     public function render(QuotationCalculationService $calculator): View
     {
         $isEditing = $this->quotation instanceof Quotation && $this->quotation->exists;
-        $settings = CompanySetting::current();
 
         $selectedCustomer = $this->customer_id !== null
             ? Customer::query()->withTrashed()->find($this->customer_id)
@@ -390,6 +393,7 @@ class Builder extends Component
 
         $customerResults = $selectedCustomer === null
             ? Customer::query()
+                ->select(['id', 'name', 'company_name', 'phone'])
                 ->search($this->customerSearch)
                 ->orderBy('name')
                 ->limit(8)
@@ -398,13 +402,13 @@ class Builder extends Component
 
         $productResults = trim($this->productSearch) !== ''
             ? Product::active()
-                ->with('category')
+                ->select(['id', 'name', 'sku', 'unit', 'selling_price'])
                 ->search($this->productSearch)
                 ->orderBy('name')
                 ->limit(8)
                 ->get()
             : Product::active()
-                ->with('category')
+                ->select(['id', 'name', 'sku', 'unit', 'selling_price'])
                 ->orderBy('name')
                 ->limit(6)
                 ->get();
@@ -415,7 +419,7 @@ class Builder extends Component
             'isEditing' => $isEditing,
             'documentNumberLabel' => $isEditing
                 ? $this->quotation->quotation_number
-                : $settings->nextQuotationNumberPreview(),
+                : $this->nextNumberPreview,
             'selectedCustomer' => $selectedCustomer,
             'customerResults' => $customerResults,
             'productResults' => $productResults,

@@ -226,7 +226,8 @@
 
     {{-- Manage Categories Modal --}}
     <flux:modal wire:model.self="showCategoriesModal" class="w-full max-w-md">
-        <div class="space-y-5">
+        @if ($showCategoriesModal)
+            <div class="space-y-5">
             <div>
                 <flux:heading size="lg">{{ __('Product Categories') }}</flux:heading>
                 <flux:text class="mt-1 text-sm">
@@ -285,5 +286,6 @@
                 </flux:button>
             </div>
         </div>
+        @endif
     </flux:modal>
 </div>

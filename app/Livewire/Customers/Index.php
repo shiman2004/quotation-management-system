@@ -54,6 +54,7 @@ class Index extends Component
     public function render(): View
     {
         $customers = Customer::query()
+            ->select(['id', 'name', 'company_name', 'phone', 'email', 'address'])
             ->search($this->search)
             ->orderBy('name')
             ->paginate(15);

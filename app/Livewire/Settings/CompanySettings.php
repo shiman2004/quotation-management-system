@@ -43,6 +43,9 @@ class CompanySettings extends Component
     #[Locked]
     public int $next_quotation_number = 1;
 
+    #[Locked]
+    public ?int $quotation_number_year = null;
+
     public int|string $default_validity_days = 30;
 
     public string $default_terms = '';
@@ -71,6 +74,7 @@ class CompanySettings extends Component
         $this->currency_code = $settings->currency_code;
         $this->quotation_prefix = $settings->quotation_prefix;
         $this->next_quotation_number = $settings->next_quotation_number;
+        $this->quotation_number_year = $settings->quotation_number_year;
         $this->default_validity_days = $settings->default_validity_days;
         $this->default_terms = $settings->default_terms ?? '';
         $this->tax_enabled = $settings->tax_enabled;
@@ -156,6 +160,7 @@ class CompanySettings extends Component
         $this->existing_logo_path = $settings->logo_path;
         $this->default_tax_rate = $settings->default_tax_rate;
         $this->next_quotation_number = $settings->next_quotation_number;
+        $this->quotation_number_year = $settings->quotation_number_year;
         $this->logo = null;
 
         Flux::toast(variant: 'success', text: __('Company settings saved.'));
@@ -196,7 +201,13 @@ class CompanySettings extends Component
     #[Computed]
     public function nextNumberPreview(): string
     {
-        return CompanySetting::current()->nextQuotationNumberPreview(trim($this->quotation_prefix));
+        $currentYear = (int) now()->format('Y');
+        $yearTwoDigit = now()->format('y');
+        $sequence = $this->quotation_number_year === $currentYear
+            ? $this->next_quotation_number
+            : 1;
+
+        return trim($this->quotation_prefix).$yearTwoDigit.str_pad((string) $sequence, 3, '0', STR_PAD_LEFT);
     }
 
     public function render(): View

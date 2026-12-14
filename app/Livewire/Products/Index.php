@@ -136,7 +136,8 @@ class Index extends Component
     public function render(): View
     {
         $query = Product::query()
-            ->with('category')
+            ->select(['id', 'category_id', 'name', 'sku', 'unit', 'selling_price', 'is_active'])
+            ->with('category:id,name')
             ->search($this->search);
 
         if ($this->categoryFilter !== '') {
@@ -151,10 +152,11 @@ class Index extends Component
 
         $products = $query->orderBy('name')->paginate(15);
 
-        $categories = Category::query()
-            ->withCount('products')
-            ->orderBy('name')
-            ->get();
+        $categoriesQuery = Category::query()->select(['id', 'name'])->orderBy('name');
+        if ($this->showCategoriesModal) {
+            $categoriesQuery->withCount('products');
+        }
+        $categories = $categoriesQuery->get();
 
         $viewingProduct = $this->viewingProductId !== null
             ? Product::query()->with('category')->find($this->viewingProductId)
